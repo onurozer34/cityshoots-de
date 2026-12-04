@@ -1,0 +1,122 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from './Icon.astro';
+import { CATEGORIES, UI_STRINGS, type Locale } from '../i18n/ui';
+import { buildAlternatesForStatic, getStaticPageUrl } from '../data/index';
+import { BLOG_PLAN_30D } from '../data/blog-plan-30d';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = UI_STRINGS[locale];
+const canonicalPath = getStaticPageUrl(locale, 'schedule');
+const alternates = buildAlternatesForStatic('schedule');
+
+const copy: Record<Locale, { title: string; desc: string; h1: string; sub: string }> = {
+  de: {
+    title: '30-Tage-Redaktionsplan — CityShoots.de',
+    desc: 'Vollständiger 1-Monats-Content-Kalender für CityShoots.de: 30 urbane Fotografie-Themen, autoritative Quellen und natürliche interne Verlinkung.',
+    h1: '1-Monats-Content-Plan (30 Tage Redaktionskalender)',
+    sub: 'Strukturierter Themenplan über alle 3 Kategorien – mit klaren Suchintentionen, offiziellen Quellen und sparsamer, nicht-spammy Verlinkung.',
+  },
+  en: {
+    title: '30-Day Editorial Content Plan — CityShoots.de',
+    desc: 'Complete 1-month editorial publishing calendar for CityShoots.de covering 30 urban photography topics, authoritative sources, and link architecture.',
+    h1: '30-Day Rich Content & Publishing Plan',
+    sub: 'Balanced monthly roadmap across all three urban photography pillars with official German references and natural internal linking.',
+  },
+  tr: {
+    title: '30 Günlük Zengin Blog İçerik Planı — CityShoots.de',
+    desc: 'CityShoots.de için 1 aylık (30 günlük) eksiksiz blog yayın takvimi: anahtar kelimeler, otoriter dış kaynaklar ve doorway olmayan iç/dış link dengesi.',
+    h1: '1 Aylık Zengin İçerik & Blog Yayın Takvimi',
+    sub: '3 ana kategoriye dengeli dağılan 30 günlük içerik planı; resmi otoriter kaynaklar ve spam oluşturmayan doğal link mimarisiyle.',
+  },
+  ru: {
+    title: '30-дневный контент-план блога — CityShoots.de',
+    desc: 'Полный месячный календарь публикаций CityShoots.de: 30 тем по городской фотографии, авторитетные источники и чистая перелинковка.',
+    h1: 'Контент-план на 30 дней',
+    sub: 'Сбалансированная сетка публикаций по всем трем категориям с официальными источниками и естественными ссылками.',
+  },
+  uk: {
+    title: '30-денний контент-план блогу — CityShoots.de',
+    desc: 'Повний місячний календар публікацій CityShoots.de: 30 тем із міської фотографії, авторитетні джерела та природна перелінковка.',
+    h1: 'Контент-план на 30 днів',
+    sub: 'Збалансований графік публікацій за всіма трьома категоріями з офіційними джерелами та чистою структурою посилань.',
+  },
+  ar: {
+    title: 'خطة المحتوى الشهرية (30 يوماً) — CityShoots.de',
+    desc: 'جدول نشر متكامل لمدة شهر لمجلة CityShoots.de يغطي 30 موضوعاً في التصوير الحضري والمصادر الموثوقة والربط الداخلي المتوازن.',
+    h1: 'خطة المحتوى التحريرية لمدة 30 يوماً',
+    sub: 'خريطة نشر متوازنة عبر الأقسام الثلاثة مع مراجع رسمية موثوقة وروابط طبيعية غير متكررة.',
+  },
+};
+
+const c = copy[locale];
+---
+
+<BaseLayout
+  locale={locale}
+  title={c.title}
+  description={c.desc}
+  canonicalPath={canonicalPath}
+  alternates={alternates}
+>
+  <section class="hero-surface">
+    <div class="container">
+      <span class="m3-chip m3-chip-primary" style="margin-bottom:0.85rem;">
+        <Icon name="calendar" size={14} />
+        <span>{t.scheduleLabel}</span>
+      </span>
+      <h1>{c.h1}</h1>
+      <p style="max-width:66ch;margin-bottom:0;">{c.sub}</p>
+    </div>
+  </section>
+
+  <section class="m3-section">
+    <div class="container">
+      <div class="m3-table-wrap">
+        <table class="m3-table">
+          <thead>
+            <tr>
+              <th>Tag</th>
+              <th>Datum</th>
+              <th>Kategorie</th>
+              <th>Stadt / Fokus</th>
+              <th>Thema &amp; Keyword</th>
+              <th>Autoritative Quelle</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {BLOG_PLAN_30D.map((item) => (
+              <tr>
+                <td><strong>#{item.day}</strong></td>
+                <td style="white-space:nowrap;">{item.publishDate}</td>
+                <td><span class="m3-chip m3-chip-primary">{CATEGORIES[item.category].badge[locale]}</span></td>
+                <td>{item.city}</td>
+                <td>
+                  <strong>{item.titleDe}</strong>
+                  <div style="font-size:0.82rem;color:var(--md-on-surface-variant);">
+                    KW: <code>{item.targetKeywordDe}</code>
+                  </div>
+                </td>
+                <td>
+                  <a href={item.authoritativeSource.url} target="_blank" rel="noopener noreferrer">
+                    {item.authoritativeSource.label}
+                  </a>
+                </td>
+                <td>
+                  <span class="m3-chip" style={item.status === 'published' ? 'background:var(--md-primary);color:var(--md-on-primary);' : undefined}>
+                    {item.status === 'published' ? 'Live' : 'Geplant'}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

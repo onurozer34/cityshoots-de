@@ -1,12 +1,16 @@
 ---
+import BlogView from '../../../components/BlogView.astro';
 import CategoryView from '../../../components/CategoryView.astro';
 import CityToolsView from '../../../components/CityToolsView.astro';
+import ScheduleView from '../../../components/ScheduleView.astro';
 import StaticPageView from '../../../components/StaticPageView.astro';
 import { CATEGORIES, LOCALES, STATIC_PAGE_SLUGS, type CategoryId, type Locale } from '../../../i18n/ui';
 
 type RouteProps =
   | { kind: 'category'; categoryId: CategoryId }
   | { kind: 'tools' }
+  | { kind: 'blog' }
+  | { kind: 'schedule' }
   | { kind: 'static'; pageKey: 'about' | 'impressum' | 'privacy' | 'sitemap' };
 
 export function getStaticPaths() {
@@ -22,10 +26,9 @@ export function getStaticPaths() {
       });
     }
 
-    paths.push({
-      params: { locale, category: STATIC_PAGE_SLUGS.tools[locale] },
-      props: { kind: 'tools' },
-    });
+    paths.push({ params: { locale, category: STATIC_PAGE_SLUGS.tools[locale] }, props: { kind: 'tools' } });
+    paths.push({ params: { locale, category: STATIC_PAGE_SLUGS.blog[locale] }, props: { kind: 'blog' } });
+    paths.push({ params: { locale, category: STATIC_PAGE_SLUGS.schedule[locale] }, props: { kind: 'schedule' } });
 
     for (const pageKey of ['about', 'impressum', 'privacy', 'sitemap'] as const) {
       paths.push({
@@ -44,4 +47,6 @@ const props = Astro.props as RouteProps;
 
 {props.kind === 'category' && <CategoryView locale={locale} categoryId={props.categoryId} />}
 {props.kind === 'tools' && <CityToolsView locale={locale} />}
+{props.kind === 'blog' && <BlogView locale={locale} />}
+{props.kind === 'schedule' && <ScheduleView locale={locale} />}
 {props.kind === 'static' && <StaticPageView locale={locale} pageKey={props.pageKey} />}

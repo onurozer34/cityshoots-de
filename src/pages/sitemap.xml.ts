@@ -26,12 +26,12 @@ export async function GET() {
     }
   }
 
-  for (const pageKey of ['tools', 'about', 'impressum', 'privacy', 'sitemap'] as const) {
+  for (const pageKey of ['tools', 'blog', 'schedule', 'about', 'impressum', 'privacy', 'sitemap'] as const) {
     const alts = Object.fromEntries(LOCALES.map((l) => [l, `${siteOrigin}${getStaticPageUrl(l, pageKey)}`])) as Record<Locale, string>;
     for (const loc of LOCALES) {
       urls.push({
         loc: alts[loc],
-        priority: pageKey === 'tools' ? '0.8' : '0.5',
+        priority: pageKey === 'tools' || pageKey === 'blog' ? '0.8' : '0.5',
         alternates: alts,
       });
     }

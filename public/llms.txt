@@ -7,8 +7,10 @@
 - [Street-Porträts & Stil](https://cityshoots.de/street-portraits-aesthetics/): Wardrobe color harmony, relaxed walking poses, and overcast/rainy urban lighting techniques.
 - [Urban Gear & Fotorecht](https://cityshoots.de/urban-gear-fotorecht/): Prime lens comparisons (35mm, 50mm, 85mm), blue hour glass reflections, and German public photography law.
 
-## Interactive City-Tools
+## Interactive City-Tools & Editorial Blog
 - [City-Tools](https://cityshoots.de/city-tools/): Offline solar Golden/Blue Hour calculator for German cities, § 59 UrhG / § 22 KUG legal checker, and urban backdrop wardrobe color matcher.
+- [Journal & Blog](https://cityshoots.de/blog/): Ongoing urban photography dispatches and field reports across German cities.
+- [30-Day Editorial Plan](https://cityshoots.de/redaktionsplan/): Structured 30-day publishing roadmap with authoritative German references.
 
 ## Featured Articles
 - [Berlin Mitte & Spreebogen Light Route](https://cityshoots.de/urbane-licht-routen/berlin-mitte-regierungsviertel-licht-route/)

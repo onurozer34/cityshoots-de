@@ -18,6 +18,10 @@ function walk(dir) {
 
 const htmlFiles = walk(distDir);
 console.log(`Total HTML pages built: ${htmlFiles.length}`);
+if (htmlFiles.length === 0) {
+  console.error('No HTML files found in dist!');
+  process.exit(1);
+}
 
 const errors = [];
 const warnings = [];

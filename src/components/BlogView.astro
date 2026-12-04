@@ -1,0 +1,151 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from './Icon.astro';
+import { CATEGORIES, UI_STRINGS, type Locale } from '../i18n/ui';
+import { ALL_ARTICLES, buildAlternatesForStatic, getArticleUrl, getStaticPageUrl } from '../data/index';
+import { BLOG_PLAN_30D } from '../data/blog-plan-30d';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = UI_STRINGS[locale];
+const canonicalPath = getStaticPageUrl(locale, 'blog');
+const alternates = buildAlternatesForStatic('blog');
+
+const copy: Record<Locale, { title: string; desc: string; h1: string; sub: string; planTitle: string; planBtn: string; activeNote: string }> = {
+  de: {
+    title: 'Journal & Blog: Urbane Fotografie — CityShoots.de',
+    desc: 'Aktuelle Stadt-Reportagen, Licht-Analysen, Praxis-Updates und unser 30-Tage-Redaktionsplan für urbane Fotografie in Deutschland.',
+    h1: 'CityShoots Journal & Aktuelle Beiträge',
+    sub: 'Fortlaufende Feldberichte aus deutschen Metropolen, kompakte Technik-Notizen und direkt verlinkte Licht-Routen.',
+    planTitle: '30-Tage-Redaktionsplan (Monatsvorschau)',
+    planBtn: 'Vollständigen 30-Tage-Plan ansehen',
+    activeNote: 'Die ersten drei Schwerpunkte sind bereits vollständig veröffentlicht; weitere Tagesbeiträge folgen automatisch gemäß Redaktionskalender.',
+  },
+  en: {
+    title: 'Journal & Blog: Urban Photography — CityShoots.de',
+    desc: 'Latest city photography dispatches, urban light studies, legal updates, and our 30-day editorial publishing calendar.',
+    h1: 'CityShoots Journal & Editorial Dispatches',
+    sub: 'Ongoing field reports across German cities, practical lens notes, and direct links to our 30-day editorial schedule.',
+    planTitle: '30-Day Editorial Publishing Plan',
+    planBtn: 'View Full 30-Day Schedule',
+    activeNote: 'Initial anchor guides are live; daily journal entries roll out continuously according to the 30-day schedule.',
+  },
+  tr: {
+    title: 'Blog ve Saha Günlüğü — CityShoots.de',
+    desc: 'Almanya şehirlerinden güncel fotoğraf saha yazıları, ışık analizleri ve 30 günlük zengin içerik yayın takvimi.',
+    h1: 'CityShoots Blog ve Saha Günlüğü',
+    sub: 'Alman metropollerinden güncel çekim notları, pratik ekipman analizleri ve 30 günlük yayın planı.',
+    planTitle: '30 Günlük Editoryal Yayın Planı',
+    planBtn: '30 Günlük Tam Planı Gör',
+    activeNote: 'İlk ana rehberler yayında; günlük zengin içerikler yayın takvimine göre düzenli olarak eklenir.',
+  },
+  ru: {
+    title: 'Журнал и блог о городе — CityShoots.de',
+    desc: 'Актуальные городские репортажи, разборы освещения, заметки по фотоправу и 30-дневный редакционный план публикаций.',
+    h1: 'Журнал CityShoots и свежие заметки',
+    sub: 'Полевые отчеты из городов Германии, практические советы по оптике и доступ к 30-дневному календарю публикаций.',
+    planTitle: 'Редакционный план на 30 дней',
+    planBtn: 'Открыть план на 30 дней',
+    activeNote: 'Базовые материалы уже опубликованы; новые статьи выходят последовательно по графику.',
+  },
+  uk: {
+    title: 'Журнал і блог про місто — CityShoots.de',
+    desc: 'Актуальні міські репортажі, розбори освітлення, нотатки про фотоправо та 30-денний редакційний план публікацій.',
+    h1: 'Журнал CityShoots та свіжі матеріали',
+    sub: 'Польові звіти з міст Німеччини, практичні поради щодо оптики та 30-денний календар публікацій.',
+    planTitle: 'Редакційний план на 30 днів',
+    planBtn: 'Переглянути план на 30 днів',
+    activeNote: 'Основні гіди вже опубліковані; щоденні матеріали додаються згідно з редакційним графіком.',
+  },
+  ar: {
+    title: 'المجلة والمدونة الحضرية — CityShoots.de',
+    desc: 'أحدث تقارير التصوير الحضري، تحليلات الإضاءة، تحديثات القوانين وخطة النشر التحريرية لمدة 30 يوماً في ألمانيا.',
+    h1: 'مجلة ومدونة CityShoots.de',
+    sub: 'تقارير ميدانية مستمرة من المدن الألمانية، ملاحظات العدسات العملية وخطة النشر الشهرية.',
+    planTitle: 'خطة النشر التحريرية لمدة 30 يوماً',
+    planBtn: 'عرض خطة 30 يوماً كاملة',
+    activeNote: 'الأدلة الأساسية منشورة بالفعل، وتتوالى المقالات اليومية وفق الجدول التحريري.',
+  },
+};
+
+const c = copy[locale];
+const publishedPlan = BLOG_PLAN_30D.filter((p) => p.status === 'published');
+---
+
+<BaseLayout
+  locale={locale}
+  title={c.title}
+  description={c.desc}
+  canonicalPath={canonicalPath}
+  alternates={alternates}
+>
+  <section class="hero-surface">
+    <div class="container">
+      <span class="m3-chip" style="margin-bottom:0.85rem;">
+        <Icon name="book" size={14} />
+        <span>{t.navBlog}</span>
+      </span>
+      <h1>{c.h1}</h1>
+      <p style="max-width:65ch;font-size:1.05rem;margin-bottom:1.25rem;">{c.sub}</p>
+      <a href={getStaticPageUrl(locale, 'schedule')} class="m3-btn m3-btn-tonal">
+        <Icon name="calendar" size={16} />
+        <span>{c.planBtn}</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="m3-section">
+    <div class="container">
+      <div class="editorial-callout" style="margin-top:0;margin-bottom:2rem;">
+        <strong style="display:block;margin-bottom:0.35rem;">{c.planTitle}</strong>
+        <p style="margin-bottom:0.75rem;">{c.activeNote}</p>
+        <div class="m3-grid-3">
+          {publishedPlan.map((entry) => (
+            <a href={entry.internalTarget} class="m3-card" style="padding:1rem;background:var(--md-surface);">
+              <span class="m3-chip m3-chip-primary" style="margin-bottom:0.5rem;">Tag {entry.day} · {entry.publishDate}</span>
+              <h3 style="font-size:1rem;margin-bottom:0.35rem;">{entry.titleDe}</h3>
+              <span style="font-size:0.84rem;color:var(--md-secondary);font-weight:700;">{CATEGORIES[entry.category].names[locale]}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div class="m3-grid-3">
+        {ALL_ARTICLES.map((topic) => {
+          const art = topic.locales[locale];
+          return (
+            <article class="m3-card" style="display:flex;flex-direction:column;">
+              <a href={getArticleUrl(locale, topic)} style="display:block;aspect-ratio:16/10;overflow:hidden;background:var(--md-surface-container);">
+                <img
+                  src={topic.image}
+                  alt={art.heroAlt}
+                  width="1200"
+                  height="750"
+                  loading="lazy"
+                  decoding="async"
+                  style="width:100%;height:100%;object-fit:cover;"
+                />
+              </a>
+              <div style="padding:1.25rem;display:flex;flex-direction:column;justify-content:space-between;flex:1;gap:0.85rem;">
+                <div>
+                  <span class="m3-chip" style="margin-bottom:0.6rem;">{topic.cityTag} · {art.publishedDate}</span>
+                  <h2 style="font-size:1.12rem;margin-bottom:0.45rem;">
+                    <a href={getArticleUrl(locale, topic)} style="color:var(--md-on-surface);">{art.title}</a>
+                  </h2>
+                  <p style="font-size:0.9rem;margin-bottom:0;">{art.excerpt}</p>
+                </div>
+                <a href={getArticleUrl(locale, topic)} style="display:inline-flex;align-items:center;gap:0.4rem;font-weight:700;font-size:0.88rem;">
+                  <span>{t.readMore}</span>
+                  <Icon name="arrow-right" size={15} />
+                </a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

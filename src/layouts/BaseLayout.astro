@@ -177,11 +177,11 @@ const allSchemas = [...baseSchemas, ...extraSchemas];
             {t.navTools}
           </a>
           <a
-            href={getStaticPageUrl(locale, 'about')}
+            href={getStaticPageUrl(locale, 'blog')}
             class="nav-link"
-            aria-current={canonicalPath === getStaticPageUrl(locale, 'about') ? 'page' : undefined}
+            aria-current={canonicalPath === getStaticPageUrl(locale, 'blog') ? 'page' : undefined}
           >
-            {t.navAbout}
+            {t.navBlog}
           </a>
         </nav>
 
@@ -239,6 +239,10 @@ const allSchemas = [...baseSchemas, ...extraSchemas];
             <span>{t.navTools}</span>
             <Icon name="arrow-right" size={16} />
           </a>
+          <a href={getStaticPageUrl(locale, 'blog')} class="mobile-drawer-link">
+            <span>{t.navBlog}</span>
+            <Icon name="arrow-right" size={16} />
+          </a>
           <a href={getStaticPageUrl(locale, 'about')} class="mobile-drawer-link">
             <span>{t.navAbout}</span>
             <Icon name="arrow-right" size={16} />
@@ -271,6 +275,7 @@ const allSchemas = [...baseSchemas, ...extraSchemas];
                 <li><a href={getCategoryUrl(locale, catId)}>{CATEGORIES[catId].names[locale]}</a></li>
               ))}
               <li><a href={getStaticPageUrl(locale, 'tools')}>{t.navTools}</a></li>
+              <li><a href={getStaticPageUrl(locale, 'blog')}>{t.navBlog}</a></li>
             </ul>
           </div>
 
@@ -278,6 +283,7 @@ const allSchemas = [...baseSchemas, ...extraSchemas];
             <h3 style="font-size:0.98rem;margin-bottom:0.85rem;">{t.footerLegalTitle}</h3>
             <ul class="footer-list">
               <li><a href={getStaticPageUrl(locale, 'about')}>{t.navAbout}</a></li>
+              <li><a href={getStaticPageUrl(locale, 'schedule')}>{t.scheduleLabel}</a></li>
               <li><a href={getStaticPageUrl(locale, 'sitemap')}>{t.sitemapLabel}</a></li>
               <li><a href={getStaticPageUrl(locale, 'impressum')}>{t.impressumLabel}</a></li>
               <li><a href={getStaticPageUrl(locale, 'privacy')}>{t.privacyLabel}</a></li>

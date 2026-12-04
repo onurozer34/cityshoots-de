@@ -71,6 +71,8 @@ const breadcrumbSchema = {
               <a href={getArticleUrl(locale, topic)} style="display:block;aspect-ratio:16/10;overflow:hidden;background:var(--md-surface-container);">
                 <img
                   src={topic.image}
+                  srcset={`${topic.image.replace('.webp', '-640.webp')} 640w, ${topic.image} 1200w`}
+                  sizes="(max-width: 720px) 100vw, 380px"
                   alt={art.heroAlt}
                   width="1200"
                   height="750"

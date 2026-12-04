@@ -121,6 +121,8 @@ const faqSchema = {
       <div class="hero-media" style="max-width:920px;margin-bottom:2rem;">
         <img
           src={topic.image}
+          srcset={`${topic.image.replace('.webp', '-640.webp')} 640w, ${topic.image} 1200w`}
+          sizes="(max-width: 760px) 100vw, 920px"
           alt={art.heroAlt}
           width="1200"
           height="750"

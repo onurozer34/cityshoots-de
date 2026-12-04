@@ -41,13 +41,21 @@ for (const item of mapping) {
   await sharp(inputPath)
     .extract({ left: 3, top: 3, width: cropW, height: cropH })
     .resize(1200, 750, { fit: 'cover', kernel: sharp.kernel.lanczos3 })
-    .webp({ quality: 80, effort: 6 })
+    .webp({ quality: 76, effort: 6 })
     .toFile(outputPath);
+
+  const mobilePath = path.join(outDir, item.out.replace('.webp', '-640.webp'));
+  await sharp(inputPath)
+    .extract({ left: 3, top: 3, width: cropW, height: cropH })
+    .resize(640, 400, { fit: 'cover', kernel: sharp.kernel.lanczos3 })
+    .webp({ quality: 72, effort: 6 })
+    .toFile(mobilePath);
 
   const cleanMeta = await sharp(outputPath).metadata();
   const stat = fs.statSync(outputPath);
+  const mStat = fs.statSync(mobilePath);
   if (cleanMeta.exif || cleanMeta.xmp || cleanMeta.iptc || cleanMeta.icc) {
     throw new Error(`Metadata leak detected in ${outputPath}`);
   }
-  console.log(`CLEAN -> ${item.out}: ${cleanMeta.width}x${cleanMeta.height}, ${(stat.size / 1024).toFixed(1)} KB, zero EXIF/XMP/IPTC/C2PA`);
+  console.log(`CLEAN -> ${item.out}: ${(stat.size / 1024).toFixed(1)} KB | 640w: ${(mStat.size / 1024).toFixed(1)} KB`);
 }

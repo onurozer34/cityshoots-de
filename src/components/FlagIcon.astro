@@ -1,0 +1,76 @@
+---
+import type { Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  width?: number;
+  height?: number;
+}
+
+const { locale, width = 18, height = 14 } = Astro.props;
+---
+
+<svg
+  width={width}
+  height={height}
+  viewBox="0 0 24 18"
+  class="flag-svg"
+  aria-hidden="true"
+>
+  <defs>
+    <clipPath id={`flag-clip-${locale}`}>
+      <rect width="24" height="18" rx="2.5" />
+    </clipPath>
+  </defs>
+  <g clip-path={`url(#flag-clip-${locale})`}>
+    {locale === 'de' && (
+      <>
+        <rect width="24" height="6" y="0" fill="#141414" />
+        <rect width="24" height="6" y="6" fill="#DD0000" />
+        <rect width="24" height="6" y="12" fill="#FFCE00" />
+      </>
+    )}
+    {locale === 'en' && (
+      <>
+        <rect width="24" height="18" fill="#012169" />
+        <path d="M0 0L24 18M24 0L0 18" stroke="#FFFFFF" stroke-width="3.6" />
+        <path d="M0 0L24 18M24 0L0 18" stroke="#C8102E" stroke-width="1.8" />
+        <path d="M12 0V18M0 9H24" stroke="#FFFFFF" stroke-width="5.2" />
+        <path d="M12 0V18M0 9H24" stroke="#C8102E" stroke-width="3" />
+      </>
+    )}
+    {locale === 'tr' && (
+      <>
+        <rect width="24" height="18" fill="#E30A17" />
+        <circle cx="9.6" cy="9" r="4.5" fill="#FFFFFF" />
+        <circle cx="10.8" cy="9" r="3.6" fill="#E30A17" />
+        <polygon
+          points="15.8,9 14.3,9.5 14.8,11 13.6,10 12.4,10.8 12.9,9.3 11.7,8.4 13.2,8.4 13.7,6.9 14.2,8.4"
+          fill="#FFFFFF"
+        />
+      </>
+    )}
+    {locale === 'ru' && (
+      <>
+        <rect width="24" height="6" y="0" fill="#FFFFFF" />
+        <rect width="24" height="6" y="6" fill="#0039A6" />
+        <rect width="24" height="6" y="12" fill="#D52B1E" />
+      </>
+    )}
+    {locale === 'uk' && (
+      <>
+        <rect width="24" height="9" y="0" fill="#0057B7" />
+        <rect width="24" height="9" y="9" fill="#FFD700" />
+      </>
+    )}
+    {locale === 'ar' && (
+      <>
+        <rect width="24" height="6" y="0" fill="#00732F" />
+        <rect width="24" height="6" y="6" fill="#FFFFFF" />
+        <rect width="24" height="6" y="12" fill="#141414" />
+        <rect width="6.5" height="18" x="0" y="0" fill="#D5001C" />
+      </>
+    )}
+  </g>
+  <rect width="23.2" height="17.2" x="0.4" y="0.4" rx="2.3" fill="none" stroke="rgba(0,0,0,0.14)" stroke-width="0.8" />
+</svg>

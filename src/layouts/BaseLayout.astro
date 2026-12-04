@@ -10,6 +10,7 @@ import {
 } from '../i18n/ui';
 import { getCategoryUrl, getHomeUrl, getStaticPageUrl } from '../data/index';
 import Icon from '../components/Icon.astro';
+import FlagIcon from '../components/FlagIcon.astro';
 
 interface Props {
   locale: Locale;
@@ -47,12 +48,12 @@ const socialImage = ogImage.startsWith('http') ? ogImage : `${siteOrigin}${ogIma
 const rtl = isRtlLocale(locale);
 
 const langLabels: Record<Locale, string> = {
-  de: 'DE · Deutsch',
-  en: 'EN · English',
-  tr: 'TR · Türkçe',
-  ru: 'RU · Русский',
-  uk: 'UK · Українська',
-  ar: 'AR · العربية',
+  de: 'Deutsch',
+  en: 'English',
+  tr: 'Türkçe',
+  ru: 'Русский',
+  uk: 'Українська',
+  ar: 'العربية',
 };
 
 const ogLocaleMap: Record<Locale, string> = {
@@ -196,14 +197,40 @@ const allSchemas = [...baseSchemas, ...extraSchemas];
         </nav>
 
         <div class="header-actions">
-          <label for="lang-switcher" class="sr-only">{t.langLabel}</label>
-          <select id="lang-switcher" class="ctrl-select" aria-label={t.langLabel}>
-            {LOCALES.map((loc) => (
-              <option value={alternates[loc]} selected={loc === locale}>
-                {langLabels[loc]}
-              </option>
-            ))}
-          </select>
+          <div class="lang-menu-wrap" id="lang-menu-wrap">
+            <button
+              id="lang-menu-btn"
+              type="button"
+              class="ctrl-lang-btn"
+              aria-haspopup="true"
+              aria-expanded="false"
+              aria-controls="lang-menu-list"
+              aria-label={`${t.langLabel}: ${locale.toUpperCase()}`}
+            >
+              <FlagIcon locale={locale} />
+              <span>{locale.toUpperCase()}</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div id="lang-menu-list" class="lang-dropdown" role="menu" aria-label={t.langLabel}>
+              {LOCALES.map((loc) => (
+                <a
+                  href={alternates[loc]}
+                  class={`lang-option ${loc === locale ? 'active' : ''}`}
+                  role="menuitem"
+                  hreflang={loc}
+                >
+                  <span class="lang-option-left">
+                    <FlagIcon locale={loc} />
+                    <span class="lang-option-code">{loc.toUpperCase()}</span>
+                    <span class="lang-option-name">{langLabels[loc]}</span>
+                  </span>
+                  {loc === locale && <Icon name="check" size={14} />}
+                </a>
+              ))}
+            </div>
+          </div>
 
           <button
             id="theme-toggle"
@@ -310,10 +337,26 @@ const allSchemas = [...baseSchemas, ...extraSchemas];
 
     <script is:inline>
       (function () {
-        var select = document.getElementById('lang-switcher');
-        if (select) {
-          select.addEventListener('change', function () {
-            if (select.value) window.location.href = select.value;
+        var langWrap = document.getElementById('lang-menu-wrap');
+        var langBtn = document.getElementById('lang-menu-btn');
+        var langList = document.getElementById('lang-menu-list');
+        if (langBtn && langList) {
+          langBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var isOpen = langList.classList.toggle('open');
+            langBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          });
+          document.addEventListener('click', function (e) {
+            if (langWrap && !langWrap.contains(e.target)) {
+              langList.classList.remove('open');
+              langBtn.setAttribute('aria-expanded', 'false');
+            }
+          });
+          document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+              langList.classList.remove('open');
+              langBtn.setAttribute('aria-expanded', 'false');
+            }
           });
         }
         var toggle = document.getElementById('theme-toggle');

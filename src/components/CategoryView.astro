@@ -1,0 +1,109 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from './Icon.astro';
+import { CATEGORIES, UI_STRINGS, type CategoryId, type Locale } from '../i18n/ui';
+import {
+  buildAlternatesForCategory,
+  getArticleUrl,
+  getArticlesByCategory,
+  getCategoryUrl,
+  getHomeUrl,
+} from '../data/index';
+
+interface Props {
+  locale: Locale;
+  categoryId: CategoryId;
+}
+
+const { locale, categoryId } = Astro.props;
+const t = UI_STRINGS[locale];
+const cat = CATEGORIES[categoryId];
+const canonicalPath = getCategoryUrl(locale, categoryId);
+const alternates = buildAlternatesForCategory(categoryId);
+const articles = getArticlesByCategory(categoryId);
+
+const seoTitle = `${cat.names[locale]} — CityShoots.de`;
+const seoDesc = cat.descriptions[locale].slice(0, 158);
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: t.navHome,
+      item: `https://cityshoots.de${getHomeUrl(locale)}`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: cat.names[locale],
+      item: `https://cityshoots.de${canonicalPath}`,
+    },
+  ],
+};
+---
+
+<BaseLayout
+  locale={locale}
+  title={seoTitle}
+  description={seoDesc}
+  canonicalPath={canonicalPath}
+  alternates={alternates}
+  jsonLd={breadcrumbSchema}
+>
+  <section class="hero-surface">
+    <div class="container">
+      <span class="m3-chip m3-chip-primary" style="margin-bottom:0.85rem;">{cat.badge[locale]}</span>
+      <h1>{cat.names[locale]}</h1>
+      <p style="max-width:65ch;font-size:1.05rem;margin-bottom:0;">{cat.descriptions[locale]}</p>
+    </div>
+  </section>
+
+  <section class="m3-section">
+    <div class="container">
+      <div class="m3-grid-3">
+        {articles.map((topic) => {
+          const art = topic.locales[locale];
+          return (
+            <article class="m3-card" style="display:flex;flex-direction:column;">
+              <a href={getArticleUrl(locale, topic)} style="display:block;aspect-ratio:16/10;overflow:hidden;background:var(--md-surface-container);">
+                <img
+                  src={topic.image}
+                  alt={art.heroAlt}
+                  width="1200"
+                  height="750"
+                  loading="lazy"
+                  decoding="async"
+                  style="width:100%;height:100%;object-fit:cover;"
+                />
+              </a>
+              <div style="padding:1.25rem;display:flex;flex-direction:column;justify-content:space-between;flex:1;gap:0.9rem;">
+                <div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.65rem;">
+                    <span class="m3-chip">{topic.cityTag}</span>
+                    <span style="display:inline-flex;align-items:center;gap:0.3rem;font-size:0.8rem;color:var(--md-on-surface-variant);">
+                      <Icon name="clock" size={14} />
+                      <span>{art.readingMinutes} {t.readingTime}</span>
+                    </span>
+                  </div>
+                  <h2 style="font-size:1.15rem;margin-bottom:0.45rem;">
+                    <a href={getArticleUrl(locale, topic)} style="color:var(--md-on-surface);">
+                      {art.title}
+                    </a>
+                  </h2>
+                  <p style="font-size:0.92rem;margin-bottom:0;">{art.excerpt}</p>
+                </div>
+                <a href={getArticleUrl(locale, topic)} style="display:inline-flex;align-items:center;gap:0.4rem;font-weight:700;font-size:0.9rem;color:var(--md-primary);">
+                  <span>{t.readMore}</span>
+                  <Icon name="arrow-right" size={15} />
+                </a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,32 @@
+---
+import ArticleView from '../../../components/ArticleView.astro';
+import { ALL_ARTICLES } from '../../../data/index';
+import type { ArticleTopic } from '../../../data/types';
+import { CATEGORIES, LOCALES, type Locale } from '../../../i18n/ui';
+
+export function getStaticPaths() {
+  const paths: Array<{
+    params: { locale: Locale; category: string; slug: string };
+    props: { topic: ArticleTopic };
+  }> = [];
+
+  for (const locale of LOCALES) {
+    if (locale === 'de') continue;
+    for (const topic of ALL_ARTICLES) {
+      paths.push({
+        params: {
+          locale,
+          category: CATEGORIES[topic.category].slugs[locale],
+          slug: topic.locales[locale].slug,
+        },
+        props: { topic },
+      });
+    }
+  }
+  return paths;
+}
+
+const { locale } = Astro.params as { locale: Locale };
+const { topic } = Astro.props as { topic: ArticleTopic };
+---
+<ArticleView locale={locale} topic={topic} />

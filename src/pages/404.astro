@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { buildAlternatesForHome } from '../data/index';
+---
+
+<BaseLayout
+  locale="de"
+  title="Seite nicht gefunden (404) — CityShoots.de"
+  description="Die angeforderte Seite wurde verschoben oder existiert nicht auf CityShoots.de."
+  canonicalPath="/"
+  alternates={buildAlternatesForHome()}
+  noindex={true}
+>
+  <section class="m3-section">
+    <div class="container" style="max-width:680px;text-align:center;padding:3rem 1rem;">
+      <span class="m3-chip" style="margin-bottom:1rem;">HTTP 404</span>
+      <h1>Seite nicht gefunden</h1>
+      <p>Die gewünschte Adresse existiert nicht. Kehren Sie zur Startseite zurück oder nutzen Sie unsere Licht-Routen und City-Tools.</p>
+      <div style="display:flex;justify-content:center;gap:0.75rem;flex-wrap:wrap;margin-top:1.5rem;">
+        <a href="/" class="m3-btn m3-btn-primary">
+          <Icon name="arrow-left" size={16} />
+          <span>Zur Startseite</span>
+        </a>
+        <a href="/city-tools/" class="m3-btn m3-btn-tonal">City-Tools</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,223 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from './Icon.astro';
+import { CATEGORIES, UI_STRINGS, type Locale } from '../i18n/ui';
+import {
+  buildAlternatesForArticle,
+  getArticleUrl,
+  getCategoryUrl,
+  getHomeUrl,
+} from '../data/index';
+import type { ArticleTopic } from '../data/types';
+
+interface Props {
+  locale: Locale;
+  topic: ArticleTopic;
+}
+
+const { locale, topic } = Astro.props;
+const t = UI_STRINGS[locale];
+const cat = CATEGORIES[topic.category];
+const art = topic.locales[locale];
+const canonicalPath = getArticleUrl(locale, topic);
+const alternates = buildAlternatesForArticle(topic);
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: art.title,
+  description: art.description,
+  image: `https://cityshoots.de${topic.image}`,
+  datePublished: art.publishedDate,
+  dateModified: art.publishedDate,
+  inLanguage: locale,
+  author: {
+    '@type': 'Organization',
+    name: 'CityShoots.de Redaktion',
+    url: 'https://cityshoots.de',
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: 'CityShoots.de Redaktion',
+    logo: {
+      '@type': 'ImageObject',
+      url: 'https://cityshoots.de/favicon.svg',
+    },
+  },
+  mainEntityOfPage: `https://cityshoots.de${canonicalPath}`,
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: t.navHome,
+      item: `https://cityshoots.de${getHomeUrl(locale)}`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: cat.names[locale],
+      item: `https://cityshoots.de${getCategoryUrl(locale, topic.category)}`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: art.title,
+      item: `https://cityshoots.de${canonicalPath}`,
+    },
+  ],
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: art.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: f.a,
+    },
+  })),
+};
+---
+
+<BaseLayout
+  locale={locale}
+  title={art.seoTitle}
+  description={art.description}
+  canonicalPath={canonicalPath}
+  alternates={alternates}
+  ogType="article"
+  ogImage={topic.image}
+  publishedTime={art.publishedDate}
+  modifiedTime={art.publishedDate}
+  jsonLd={[articleSchema, breadcrumbSchema, faqSchema]}
+>
+  <article class="m3-section" style="padding-top:2rem;">
+    <div class="container">
+      <div style="margin-bottom:1.25rem;display:flex;flex-wrap:wrap;align-items:center;gap:0.75rem;">
+        <a href={getCategoryUrl(locale, topic.category)} class="m3-chip m3-chip-primary">
+          <Icon name="arrow-left" size={14} />
+          <span>{cat.names[locale]}</span>
+        </a>
+        <span class="m3-chip">
+          <Icon name="map-pin" size={14} />
+          <span>{topic.cityTag}</span>
+        </span>
+        <span style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.86rem;color:var(--md-on-surface-variant);">
+          <Icon name="clock" size={14} />
+          <span>{art.readingMinutes} {t.readingTime} · {art.publishedDate}</span>
+        </span>
+      </div>
+
+      <h1 style="max-width:26ch;">{art.title}</h1>
+      <p style="font-size:1.08rem;max-width:68ch;margin-bottom:1.5rem;">{art.intro}</p>
+
+      <div class="hero-media" style="max-width:920px;margin-bottom:2rem;">
+        <img
+          src={topic.image}
+          alt={art.heroAlt}
+          width="1200"
+          height="750"
+          fetchpriority="high"
+          loading="eager"
+          decoding="sync"
+        />
+      </div>
+
+      <div class="prose">
+        {art.sections.map((sec) => (
+          <section>
+            <h2>{sec.heading}</h2>
+            {sec.paragraphs.map((p) => (
+              <p>{p}</p>
+            ))}
+            {sec.bullets && sec.bullets.length > 0 && (
+              <ul>
+                {sec.bullets.map((b) => (
+                  <li>{b}</li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ))}
+
+        {art.spotTable && art.spotTable.length > 0 && (
+          <div class="m3-table-wrap">
+            <table class="m3-table">
+              <thead>
+                <tr>
+                  <th>{t.tableCitySpot}</th>
+                  <th>{t.tableBestWindow}</th>
+                  <th>{t.tableFocalLength}</th>
+                  <th>{t.tableTransit}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {art.spotTable.map((row) => (
+                  <tr>
+                    <td><strong>{row.sector}</strong></td>
+                    <td>{row.window}</td>
+                    <td>{row.focalLength}</td>
+                    <td>{row.transit}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {art.editorialNote && (
+          <aside class="editorial-callout">
+            <h3 style="margin-top:0;margin-bottom:0.45rem;">{art.editorialNote.title}</h3>
+            <p style="margin-bottom:0.65rem;">{art.editorialNote.body}</p>
+            {art.editorialNote.linkUrl && art.editorialNote.linkLabel && (
+              <a
+                href={art.editorialNote.linkUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                style="display:inline-flex;align-items:center;gap:0.4rem;"
+              >
+                <span>{art.editorialNote.linkLabel}</span>
+                <Icon name="external" size={14} />
+              </a>
+            )}
+          </aside>
+        )}
+
+        {art.faqs.length > 0 && (
+          <section>
+            <h2>{t.faqTitle}</h2>
+            {art.faqs.map((faq) => (
+              <details class="faq-item">
+                <summary>{faq.q}</summary>
+                <p>{faq.a}</p>
+              </details>
+            ))}
+          </section>
+        )}
+
+        {art.sources.length > 0 && (
+          <section>
+            <h2>{t.sourcesTitle}</h2>
+            <ul>
+              {art.sources.map((src) => (
+                <li>
+                  <a href={src.url} target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:0.35rem;">
+                    <span>{src.label}</span>
+                    <Icon name="external" size={14} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    </div>
+  </article>
+</BaseLayout>

@@ -1,0 +1,298 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from './Icon.astro';
+import { CATEGORIES, UI_STRINGS, type CategoryId, type Locale } from '../i18n/ui';
+import {
+  ALL_ARTICLES,
+  buildAlternatesForHome,
+  getArticleUrl,
+  getCategoryUrl,
+  getHomeUrl,
+  getStaticPageUrl,
+} from '../data/index';
+import type { FaqEntry } from '../data/types';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = UI_STRINGS[locale];
+const canonicalPath = getHomeUrl(locale);
+const alternates = buildAlternatesForHome();
+
+const seoMeta: Record<Locale, { title: string; desc: string; faqs: FaqEntry[] }> = {
+  de: {
+    title: 'CityShoots.de — Urbane Fotografie & Licht-Routen',
+    desc: 'Unabhängiges Stadtfotografie-Magazin für Deutschland: Architektur-Licht-Routen, Street-Porträt-Ästhetik, deutsches Fotorecht und Stadt-Tools.',
+    faqs: [
+      {
+        q: 'Was unterscheidet CityShoots.de von allgemeinen Reiseblogs?',
+        a: 'CityShoots.de konzentriert sich auf stundengenaue Licht-Routen in deutschen Metropolen, urbane Porträt-Farbharmonie und rechtssicheres Fotografieren im öffentlichen Raum.',
+      },
+      {
+        q: 'Darf man Gebäude und Plätze in Deutschland frei fotografieren?',
+        a: 'Von öffentlichen Wegen und Plätzen aus greift in Deutschland grundsätzlich die Panoramafreiheit (§ 59 UrhG). Bei Personenaufnahmen schützt § 22 KUG das Recht am eigenen Bild.',
+      },
+      {
+        q: 'Welche Brennweiten eignen sich für Street-Porträts in der Stadt?',
+        a: '35 mm integrieren Architektur und Umgebung ins Bild, während 50 mm und 85 mm unruhige Straßenhintergründe durch gezielte Freistellung beruhigen.',
+      },
+    ],
+  },
+  en: {
+    title: 'CityShoots.de — Urban Photography & Light Routes',
+    desc: 'Independent urban photography magazine for Germany: architectural light routes, street portrait styling, German photo law, and interactive city tools.',
+    faqs: [
+      {
+        q: 'What makes CityShoots.de different from standard travel guides?',
+        a: 'CityShoots.de focuses specifically on hour-by-hour light behavior along urban architecture, street portrait styling, and legal clarity for city photography in Germany.',
+      },
+      {
+        q: 'Is street and architecture photography legal in German cities?',
+        a: 'Buildings visible from public streets are generally covered by Panoramafreiheit (§ 59 UrhG), while identifiable individuals are protected under § 22 KUG.',
+      },
+      {
+        q: 'Which prime lens works best for city portraits?',
+        a: 'A 35mm lens keeps surrounding urban geometry in frame, whereas 50mm and 85mm isolate subjects cleanly against busy city streets.',
+      },
+    ],
+  },
+  tr: {
+    title: 'CityShoots.de — Kentsel Fotoğraf & Işık Rotaları',
+    desc: 'Almanya şehirleri için bağımsız fotoğraf dergisi: mimari ışık rotaları, sokak portresi estetiği, Alman fotoğraf hukuku ve şehir planlama araçları.',
+    faqs: [
+      {
+        q: 'CityShoots.de klasik gezi rehberlerinden nasıl ayrılır?',
+        a: 'CityShoots.de doğrudan kentsel mimari ışık açılarına, sokak portresi kıyafet-zemin uyumuna ve Almanya fotoğraf hukuku kurallarına odaklanır.',
+      },
+      {
+        q: 'Almanya sokaklarında ve binaların önünde çekim yasal mı?',
+        a: 'Kamusal yollardan görünen binalar Panoramafreiheit (§ 59 UrhG) kapsamındadır; tanınabilir kişiler ise § 22 KUG kapsamında izin gerektirir.',
+      },
+      {
+        q: 'Şehir içi portre çekimlerinde hangi lensler tercih edilmeli?',
+        a: '35mm mimari dokuyu kadraja dahil ederken, 50mm ve 85mm kalabalık arka planları yumuşatarak özneyi öne çıkarır.',
+      },
+    ],
+  },
+  ru: {
+    title: 'CityShoots.de — Городская фотография в Германии',
+    desc: 'Независимый журнал о городской фотографии в Германии: световые маршруты, эстетика уличного портрета, фотоправо и интерактивные инструменты.',
+    faqs: [
+      {
+        q: 'Чем CityShoots.de отличается от туристических блогов?',
+        a: 'Журнал фокусируется на точных световых маршрутах по архитектуре городов Германии, стиле уличного портрета и правовых нормах съемки.',
+      },
+      {
+        q: 'Разрешено ли фотографировать здания в городах Германии?',
+        a: 'Съемка с общественных улиц регулируется правом панорамы (§ 59 UrhG), а публикация портретов людей — законом о праве на изображение (§ 22 KUG).',
+      },
+      {
+        q: 'Какие фокусные расстояния лучше для городского портрета?',
+        a: '35 мм передают масштаб архитектуры и улицы, а 50 мм и 85 мм аккуратно отделяют человека от городского фона.',
+      },
+    ],
+  },
+  uk: {
+    title: 'CityShoots.de — Міська фотографія у Німеччині',
+    desc: 'Незалежний журнал про міську фотографію в Німеччині: світлові маршрути, естетика вуличного портрета, фотоправо та інструменти планування.',
+    faqs: [
+      {
+        q: 'Чим CityShoots.de відрізняється від звичайних тревел-блогів?',
+        a: 'Видання присвячене точним світловим маршрутам міською архітектурою, колористиці вуличного портрета та правовим нормам зйомки у Німеччині.',
+      },
+      {
+        q: 'Чи можна вільно фотографувати будівлі у містах Німеччини?',
+        a: 'Зйомка фасадів із громадських вулиць дозволена свободою панорами (§ 59 UrhG), а зйомка впізнаваних людей регулюється § 22 KUG.',
+      },
+      {
+        q: 'Які об’єктиви найкраще підходять для міського портрета?',
+        a: '35 мм зберігають міський контекст у кадрі, тоді як 50 мм і 85 мм забезпечують м’яке відокремлення від насиченого фону.',
+      },
+    ],
+  },
+  ar: {
+    title: 'CityShoots.de — التصوير الحضري ومسارات الضوء',
+    desc: 'مجلة مستقلة للتصوير الحضري في ألمانيا: مسارات الإضاءة المعمارية، جماليات بورتريه الشارع، قوانين التصوير وأدوات التخطيط.',
+    faqs: [
+      {
+        q: 'ما الذي يميز CityShoots.de عن مدونات السفر التقليدية؟',
+        a: 'يركز الموقع على مسارات الإضاءة المعمارية حسب الساعة وتناسق ألوان الملابس مع المدن وقوانين التصوير الألمانية بدقة.',
+      },
+      {
+        q: 'هل تصوير المباني في المدن الألمانية مسموح قانونياً؟',
+        a: 'يسمح قانون حرية البانوراما (§ 59 UrhG) بتصوير الواجهات من الطرق العامة، بينما يحمي § 22 KUG حقوق الأفراد في صورهم.',
+      },
+      {
+        q: 'ما هي العدسات الأنسب لبورتريه الشارع؟',
+        a: 'عدسة 35 مم تبرز العمارة والبيئة المحيطة، بينما تمنح عدسات 50 مم و85 مم عزلاً ناعماً عن ازدحام الخلفية.',
+      },
+    ],
+  },
+};
+
+const currentSeo = seoMeta[locale];
+const categoryIds: CategoryId[] = ['licht-routen', 'street-portraits', 'urban-tools-recht'];
+const categoryIcons: Record<CategoryId, 'compass' | 'user' | 'scale'> = {
+  'licht-routen': 'compass',
+  'street-portraits': 'user',
+  'urban-tools-recht': 'scale',
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: currentSeo.faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.a,
+    },
+  })),
+};
+---
+
+<BaseLayout
+  locale={locale}
+  title={currentSeo.title}
+  description={currentSeo.desc}
+  canonicalPath={canonicalPath}
+  alternates={alternates}
+  jsonLd={faqSchema}
+>
+  <section class="hero-surface">
+    <div class="container hero-layout">
+      <div>
+        <span class="m3-chip" style="margin-bottom:1rem;">
+          <Icon name="sparkles" size={14} />
+          <span>{t.heroBadge}</span>
+        </span>
+        <h1>{t.heroTitle}</h1>
+        <p style="font-size:1.05rem;max-width:58ch;margin-bottom:1.5rem;">{t.heroSubtitle}</p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.75rem;">
+          <a href={getCategoryUrl(locale, 'licht-routen')} class="m3-btn m3-btn-primary">
+            <span>{t.heroPrimaryCta}</span>
+            <Icon name="arrow-right" size={17} />
+          </a>
+          <a href={getStaticPageUrl(locale, 'tools')} class="m3-btn m3-btn-tonal">
+            <Icon name="sun" size={17} />
+            <span>{t.heroSecondaryCta}</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-media">
+        <img
+          src="/images/hero-urban-berlin.webp"
+          alt={currentSeo.title}
+          width="1200"
+          height="750"
+          fetchpriority="high"
+          loading="eager"
+          decoding="sync"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="m3-section">
+    <div class="container">
+      <div style="margin-bottom:1.75rem;">
+        <h2>{t.pillarsTitle}</h2>
+        <p style="margin-bottom:0;">{t.pillarsSubtitle}</p>
+      </div>
+
+      <div class="m3-grid-3">
+        {categoryIds.map((catId) => {
+          const cat = CATEGORIES[catId];
+          return (
+            <a href={getCategoryUrl(locale, catId)} class="m3-card" style="padding:1.5rem;display:flex;flex-direction:column;justify-content:space-between;gap:1rem;">
+              <div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:1rem;">
+                  <span class="brand-mark" style="background:var(--md-primary-container);color:var(--md-on-primary-container);">
+                    <Icon name={categoryIcons[catId]} size={20} />
+                  </span>
+                  <span class="m3-chip m3-chip-primary">{cat.badge[locale]}</span>
+                </div>
+                <h3 style="margin-bottom:0.5rem;">{cat.names[locale]}</h3>
+                <p style="font-size:0.94rem;margin-bottom:0;">{cat.descriptions[locale]}</p>
+              </div>
+              <div style="display:inline-flex;align-items:center;gap:0.4rem;font-weight:700;font-size:0.9rem;color:var(--md-secondary);">
+                <span>{t.readMore}</span>
+                <Icon name="arrow-right" size={16} />
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class="m3-section" style="padding-top:0.5rem;">
+    <div class="container">
+      <div style="margin-bottom:1.75rem;">
+        <h2>{t.latestTitle}</h2>
+        <p style="margin-bottom:0;">{t.latestSubtitle}</p>
+      </div>
+
+      <div class="m3-grid-3">
+        {ALL_ARTICLES.map((topic) => {
+          const art = topic.locales[locale];
+          const cat = CATEGORIES[topic.category];
+          return (
+            <article class="m3-card" style="display:flex;flex-direction:column;">
+              <a href={getArticleUrl(locale, topic)} style="display:block;aspect-ratio:16/10;overflow:hidden;background:var(--md-surface-container);">
+                <img
+                  src={topic.image}
+                  alt={art.heroAlt}
+                  width="1200"
+                  height="750"
+                  loading="lazy"
+                  decoding="async"
+                  style="width:100%;height:100%;object-fit:cover;"
+                />
+              </a>
+              <div style="padding:1.25rem;display:flex;flex-direction:column;justify-content:space-between;flex:1;gap:0.9rem;">
+                <div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.65rem;">
+                    <span class="m3-chip">{cat.badge[locale]}</span>
+                    <span style="display:inline-flex;align-items:center;gap:0.3rem;font-size:0.8rem;color:var(--md-on-surface-variant);">
+                      <Icon name="clock" size={14} />
+                      <span>{art.readingMinutes} {t.readingTime}</span>
+                    </span>
+                  </div>
+                  <h3 style="font-size:1.12rem;margin-bottom:0.45rem;">
+                    <a href={getArticleUrl(locale, topic)} style="color:var(--md-on-surface);">
+                      {art.title}
+                    </a>
+                  </h3>
+                  <p style="font-size:0.9rem;margin-bottom:0;">{art.excerpt}</p>
+                </div>
+                <a href={getArticleUrl(locale, topic)} style="display:inline-flex;align-items:center;gap:0.4rem;font-weight:700;font-size:0.88rem;color:var(--md-primary);">
+                  <span>{t.readMore}</span>
+                  <Icon name="arrow-right" size={15} />
+                </a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class="m3-section" style="padding-top:0.5rem;">
+    <div class="container">
+      <div style="max-width:820px;">
+        <h2 style="margin-bottom:1.25rem;">{t.faqTitle}</h2>
+        {currentSeo.faqs.map((faq) => (
+          <details class="faq-item">
+            <summary>{faq.q}</summary>
+            <p>{faq.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

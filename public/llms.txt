@@ -1,0 +1,28 @@
+# CityShoots.de — Urban Photography, Light Routes & Street Aesthetics in Germany
+
+> CityShoots.de is an independent multilingual online magazine dedicated to architectural light routes, street portrait styling, compact city gear, and German photography law (§ 59 UrhG Panoramafreiheit & § 22 KUG).
+
+## Editorial Categories
+- [Urbane Licht-Routen](https://cityshoots.de/urbane-licht-routen/): Hour-by-hour city lighting and architecture guides across Berlin, Hamburg, and Frankfurt.
+- [Street-Porträts & Stil](https://cityshoots.de/street-portraits-aesthetics/): Wardrobe color harmony, relaxed walking poses, and overcast/rainy urban lighting techniques.
+- [Urban Gear & Fotorecht](https://cityshoots.de/urban-gear-fotorecht/): Prime lens comparisons (35mm, 50mm, 85mm), blue hour glass reflections, and German public photography law.
+
+## Interactive City-Tools
+- [City-Tools](https://cityshoots.de/city-tools/): Offline solar Golden/Blue Hour calculator for German cities, § 59 UrhG / § 22 KUG legal checker, and urban backdrop wardrobe color matcher.
+
+## Featured Articles
+- [Berlin Mitte & Spreebogen Light Route](https://cityshoots.de/urbane-licht-routen/berlin-mitte-regierungsviertel-licht-route/)
+- [Hamburg HafenCity & Speicherstadt](https://cityshoots.de/urbane-licht-routen/hamburg-hafencity-speicherstadt-backstein-licht/)
+- [Frankfurt Mainhattan & Osthafen](https://cityshoots.de/urbane-licht-routen/frankfurt-mainhattan-osthafen-licht-achse/)
+- [Outfit-Farbharmonie vor Beton & Glas](https://cityshoots.de/street-portraits-aesthetics/urbane-portraets-outfit-farbharmonie-beton-glas/)
+- [Natürliches Posen in belebten Straßen](https://cityshoots.de/street-portraits-aesthetics/natuerliches-posen-belebte-strassen-bokeh/)
+- [Regen & bedeckter Himmel in der Stadt](https://cityshoots.de/street-portraits-aesthetics/regen-bewoelkt-stadt-fotografie-spiegelungen/)
+- [Panoramafreiheit § 59 UrhG & § 22 KUG](https://cityshoots.de/urban-gear-fotorecht/panoramafreiheit-59-urhg-recht-am-eigenen-bild-stadt/)
+- [35 mm, 50 mm oder 85 mm für die Stadt](https://cityshoots.de/urban-gear-fotorecht/35mm-50mm-85mm-festbrennweiten-stadtfotografie/)
+- [Blaue Stunde & Glasfassaden](https://cityshoots.de/urban-gear-fotorecht/blaue-stunde-glasfassaden-spiegelungen-belichtung/)
+
+## Publisher & Imprint
+- Publisher: Onur Özer · Mor Media Works
+- Address: Neue Mainzer Straße 52-58, 60311 Frankfurt am Main, Germany
+- Contact: info@mormediaworks.com
+- Website: https://cityshoots.de

@@ -1,0 +1,19 @@
+---
+import ArticleView from '../../components/ArticleView.astro';
+import { ALL_ARTICLES } from '../../data/index';
+import type { ArticleTopic } from '../../data/types';
+import { CATEGORIES } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return ALL_ARTICLES.map((topic) => ({
+    params: {
+      category: CATEGORIES[topic.category].slugs.de,
+      slug: topic.locales.de.slug,
+    },
+    props: { topic },
+  }));
+}
+
+const { topic } = Astro.props as { topic: ArticleTopic };
+---
+<ArticleView locale="de" topic={topic} />

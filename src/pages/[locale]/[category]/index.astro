@@ -1,0 +1,47 @@
+---
+import CategoryView from '../../../components/CategoryView.astro';
+import CityToolsView from '../../../components/CityToolsView.astro';
+import StaticPageView from '../../../components/StaticPageView.astro';
+import { CATEGORIES, LOCALES, STATIC_PAGE_SLUGS, type CategoryId, type Locale } from '../../../i18n/ui';
+
+type RouteProps =
+  | { kind: 'category'; categoryId: CategoryId }
+  | { kind: 'tools' }
+  | { kind: 'static'; pageKey: 'about' | 'impressum' | 'privacy' | 'sitemap' };
+
+export function getStaticPaths() {
+  const paths: Array<{ params: { locale: Locale; category: string }; props: RouteProps }> = [];
+
+  for (const locale of LOCALES) {
+    if (locale === 'de') continue;
+
+    for (const catId of Object.keys(CATEGORIES) as CategoryId[]) {
+      paths.push({
+        params: { locale, category: CATEGORIES[catId].slugs[locale] },
+        props: { kind: 'category', categoryId: catId },
+      });
+    }
+
+    paths.push({
+      params: { locale, category: STATIC_PAGE_SLUGS.tools[locale] },
+      props: { kind: 'tools' },
+    });
+
+    for (const pageKey of ['about', 'impressum', 'privacy', 'sitemap'] as const) {
+      paths.push({
+        params: { locale, category: STATIC_PAGE_SLUGS[pageKey][locale] },
+        props: { kind: 'static', pageKey },
+      });
+    }
+  }
+
+  return paths;
+}
+
+const { locale } = Astro.params as { locale: Locale };
+const props = Astro.props as RouteProps;
+---
+
+{props.kind === 'category' && <CategoryView locale={locale} categoryId={props.categoryId} />}
+{props.kind === 'tools' && <CityToolsView locale={locale} />}
+{props.kind === 'static' && <StaticPageView locale={locale} pageKey={props.pageKey} />}

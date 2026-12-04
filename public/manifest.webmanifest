@@ -1,0 +1,16 @@
+{
+  "name": "CityShoots.de — Urban Photography & Light Routes",
+  "short_name": "CityShoots.de",
+  "description": "Unabhängiges Fachmagazin für urbane Architektur-Fotografie, Licht-Routen, Street-Porträts und deutsches Fotorecht.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8F8FA",
+  "theme_color": "#2B3A55",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

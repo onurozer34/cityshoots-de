@@ -1,0 +1,258 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from './Icon.astro';
+import { CATEGORIES, UI_STRINGS, type CategoryId, type Locale } from '../i18n/ui';
+import {
+  ALL_ARTICLES,
+  buildAlternatesForStatic,
+  getArticleUrl,
+  getCategoryUrl,
+  getHomeUrl,
+  getStaticPageUrl,
+} from '../data/index';
+
+interface Props {
+  locale: Locale;
+  pageKey: 'about' | 'impressum' | 'privacy' | 'sitemap';
+}
+
+const { locale, pageKey } = Astro.props;
+const t = UI_STRINGS[locale];
+const canonicalPath = getStaticPageUrl(locale, pageKey);
+const alternates = buildAlternatesForStatic(pageKey);
+
+const pageCopy: Record<typeof pageKey, Record<Locale, { title: string; desc: string; h1: string }>> = {
+  about: {
+    de: {
+      title: 'Über uns & Redaktion — CityShoots.de',
+      desc: 'Redaktionelle Grundsätze, Methodik und Fachautoren von CityShoots.de für urbane Fotografie in Deutschland.',
+      h1: 'Über die Redaktion von CityShoots.de',
+    },
+    en: {
+      title: 'About & Editorial Standards — CityShoots.de',
+      desc: 'Editorial standards, testing methodology, and urban photography focus behind CityShoots.de.',
+      h1: 'About CityShoots.de Editorial',
+    },
+    tr: {
+      title: 'Hakkımızda ve Editörlük İlkeleri — CityShoots.de',
+      desc: 'CityShoots.de kentsel fotoğrafçılık dergisinin yayın ilkeleri, saha metodolojisi ve editoryal yaklaşımı.',
+      h1: 'CityShoots.de Editörlük Hakkında',
+    },
+    ru: {
+      title: 'О редакции и методологии — CityShoots.de',
+      desc: 'Редакционные стандарты, полевая методика и специализация журнала CityShoots.de по городской фотографии.',
+      h1: 'О редакции CityShoots.de',
+    },
+    uk: {
+      title: 'Про редакцію та методологію — CityShoots.de',
+      desc: 'Редакційні стандарти, польова методика та спеціалізація журналу CityShoots.de з міської фотографії.',
+      h1: 'Про редакцію CityShoots.de',
+    },
+    ar: {
+      title: 'حول هيئة التحرير والمنهجية — CityShoots.de',
+      desc: 'المعايير التحريرية والمنهجية الميدانية لمجلة CityShoots.de المتخصصة في التصوير الحضري بألمانيا.',
+      h1: 'حول هيئة تحرير CityShoots.de',
+    },
+  },
+  impressum: {
+    de: {
+      title: 'Impressum (§ 5 DDG) — CityShoots.de',
+      desc: 'Gesetzliche Anbieterkennzeichnung und redaktionelle Verantwortlichkeit gemäß § 5 DDG und § 18 Abs. 2 MStV.',
+      h1: 'Impressum gemäß § 5 DDG',
+    },
+    en: {
+      title: 'Imprint (§ 5 DDG) — CityShoots.de',
+      desc: 'Legal publisher disclosure and editorial responsibility notice for CityShoots.de in Germany.',
+      h1: 'Legal Imprint (§ 5 DDG)',
+    },
+    tr: {
+      title: 'Künye ve Yasal Bilgiler — CityShoots.de',
+      desc: 'CityShoots.de yayını için § 5 DDG kapsamında yasal yayıncı bilgileri ve editoryal sorumluluk beyanı.',
+      h1: 'Künye & Yasal Bildirim',
+    },
+    ru: {
+      title: 'Выходные данные (§ 5 DDG) — CityShoots.de',
+      desc: 'Юридическая информация об издателе и редакционной ответственности проекта CityShoots.de в Германии.',
+      h1: 'Выходные данные (§ 5 DDG)',
+    },
+    uk: {
+      title: 'Вихідні дані (§ 5 DDG) — CityShoots.de',
+      desc: 'Юридична інформація про видавця та редакційну відповідальність порталу CityShoots.de у Німеччині.',
+      h1: 'Вихідні дані (§ 5 DDG)',
+    },
+    ar: {
+      title: 'بيانات النشر القانونية — CityShoots.de',
+      desc: 'الإفصاح القانوني للناشر والمسؤولية التحريرية وفق القوانين الألمانية لمجلة CityShoots.de المتخصصة في التصوير الحضري.',
+      h1: 'بيانات النشر القانونية',
+    },
+  },
+  privacy: {
+    de: {
+      title: 'Datenschutzerklärung (DSGVO) — CityShoots.de',
+      desc: 'Informationen zum Datenschutz nach DSGVO für das statische, cookie-freie Fachmagazin CityShoots.de.',
+      h1: 'Datenschutzerklärung (DSGVO)',
+    },
+    en: {
+      title: 'Privacy Policy (GDPR) — CityShoots.de',
+      desc: 'GDPR privacy notice for the static, cookie-free urban photography magazine CityShoots.de.',
+      h1: 'Privacy Policy (GDPR)',
+    },
+    tr: {
+      title: 'Gizlilik Politikası (DSGVO) — CityShoots.de',
+      desc: 'Çerezsiz ve statik yapıdaki CityShoots.de web yayını için DSGVO / GDPR gizlilik aydınlatma metni.',
+      h1: 'Gizlilik Politikası (DSGVO)',
+    },
+    ru: {
+      title: 'Политика конфиденциальности (GDPR) — CityShoots.de',
+      desc: 'Уведомление о защите данных по стандарту GDPR для статического издания без cookies CityShoots.de.',
+      h1: 'Политика конфиденциальности',
+    },
+    uk: {
+      title: 'Політика конфіденційності (GDPR) — CityShoots.de',
+      desc: 'Інформація про захист даних за стандартом GDPR для статичного видання без cookies CityShoots.de.',
+      h1: 'Політика конфіденційності',
+    },
+    ar: {
+      title: 'سياسة الخصوصية (GDPR) — CityShoots.de',
+      desc: 'إشعار الخصوصية وفق اللائحة الأوروبية لحماية البيانات لمجلة CityShoots.de الخالية من ملفات التتبع.',
+      h1: 'سياسة الخصوصية (GDPR)',
+    },
+  },
+  sitemap: {
+    de: {
+      title: 'Seitenübersicht (HTML-Sitemap) — CityShoots.de',
+      desc: 'Vollständige Übersicht aller Kategorien, Stadtfotografie-Guides, City-Tools und redaktionellen Seiten.',
+      h1: 'Seitenübersicht (HTML-Sitemap)',
+    },
+    en: {
+      title: 'HTML Sitemap & Directory — CityShoots.de',
+      desc: 'Complete directory of all categories, city photography guides, interactive tools, and editorial pages.',
+      h1: 'HTML Sitemap',
+    },
+    tr: {
+      title: 'Site Haritası (HTML Sitemap) — CityShoots.de',
+      desc: 'Tüm kategorilerin, şehir fotoğrafçılığı rehberlerinin, araçların ve yasal sayfaların tam dizini.',
+      h1: 'Site Haritası',
+    },
+    ru: {
+      title: 'Карта сайта (HTML) — CityShoots.de',
+      desc: 'Полный каталог всех разделов, городских фотогидов, инструментов и редакционных страниц CityShoots.de.',
+      h1: 'Карта сайта',
+    },
+    uk: {
+      title: 'Карта сайту (HTML) — CityShoots.de',
+      desc: 'Повний каталог усіх категорій, міських фотогідів, інструментів та редакційних сторінок CityShoots.de.',
+      h1: 'Карта сайту',
+    },
+    ar: {
+      title: 'خريطة الموقع — CityShoots.de',
+      desc: 'فهرس شامل لجميع الأقسام وأدلة التصوير الحضري والأدوات التفاعلية وصفحات التحرير والبيانات القانونية على CityShoots.de.',
+      h1: 'خريطة الموقع',
+    },
+  },
+};
+
+const meta = pageCopy[pageKey][locale];
+const categoryIds: CategoryId[] = ['licht-routen', 'street-portraits', 'urban-tools-recht'];
+---
+
+<BaseLayout
+  locale={locale}
+  title={meta.title}
+  description={meta.desc}
+  canonicalPath={canonicalPath}
+  alternates={alternates}
+>
+  <section class="hero-surface">
+    <div class="container">
+      <h1>{meta.h1}</h1>
+      <p style="max-width:65ch;margin-bottom:0;">{meta.desc}</p>
+    </div>
+  </section>
+
+  <section class="m3-section">
+    <div class="container prose">
+      {pageKey === 'about' && (
+        <>
+          <h2>Redaktionelle Mission &amp; Unabhängigkeit</h2>
+          <p>
+            CityShoots.de dokumentiert urbane Lichtachsen, moderne Architekturspiegelungen und praxisnahe Street-Portrait-Techniken in deutschen Großstädten. Jede Route wird nach Sonnenstand, ÖPNV-Erreichbarkeit und rechtlichen Rahmenbedingungen vor Ort strukturiert.
+          </p>
+          <p>
+            Für Leserinnen und Leser, die über die theoretische Vorbereitung hinaus eine persönliche Porträt-Umsetzung im Freien suchen, arbeitet unsere Redaktion bei ausgewählten Praxisbeispielen mit dem spezialisierten Porträt-Studio{' '}
+            <a href="https://einzelshooting.de/" target="_blank" rel="noopener noreferrer">Einzelshooting.de</a>{' '}
+            zusammen.
+          </p>
+          <h2>Qualitäts- &amp; Quellenstandard</h2>
+          <p>
+            Rechtliche Hinweise verweisen direkt auf amtliche Gesetzestexte wie das Kunsturhebergesetz (KUG) und das Urheberrechtsgesetz (UrhG) auf{' '}
+            <a href="https://www.gesetze-im-internet.de/" target="_blank" rel="noopener noreferrer">gesetze-im-internet.de</a>.
+          </p>
+        </>
+      )}
+
+      {pageKey === 'impressum' && (
+        <>
+          <h2>Angaben gemäß § 5 DDG</h2>
+          <p>
+            <strong>Onur Özer</strong><br />
+            Mor Media Works<br />
+            Neue Mainzer Straße 52-58<br />
+            60311 Frankfurt am Main<br />
+            Deutschland
+          </p>
+          <p>
+            E-Mail: <a href="mailto:info@mormediaworks.com">info@mormediaworks.com</a><br />
+            Telefon: <a href="tel:+4915511091299">+49 155 11091299</a>
+          </p>
+          <h2>Verantwortlich nach § 18 Abs. 2 MStV</h2>
+          <p>Onur Özer, Neue Mainzer Straße 52-58, 60311 Frankfurt am Main.</p>
+          <h2>Hinweis zu redaktionellen Verlinkungen</h2>
+          <p>
+            CityShoots.de ist ein redaktionelles Informationsangebot. Externe Links zu amtlichen Rechtsquellen, Stadtportalen oder spezialisierten Fotografie-Anbietern dienen ausschließlich der sachlichen Weiterführung.
+          </p>
+        </>
+      )}
+
+      {pageKey === 'privacy' && (
+        <>
+          <h2>Grundsatz der Datenminimierung</h2>
+          <p>
+            CityShoots.de wird als statisches Webangebot ohne Werbe-Tracker, ohne Nutzerkonten und ohne zustimmungspflichtige Marketing-Cookies betrieben.
+          </p>
+          <h2>Server-Logfiles &amp; Edge-Auslieferung</h2>
+          <p>
+            Beim Aufruf der Seiten über das Content Delivery Network von Cloudflare werden technisch erforderliche Verbindungsdaten (z. B. IP-Adresse in gekürzter Form, Zeitstempel, HTTP-Statuscode) zur Auslieferung und Abwehr von Angriffen verarbeitet (Art. 6 Abs. 1 lit. f DSGVO).
+          </p>
+          <h2>Lokale Browser-Einstellung</h2>
+          <p>
+            Die Wahl zwischen hellem und dunklem Material-Design-3-Modus wird ausschließlich lokal im <code>localStorage</code> Ihres Browsers gespeichert und nicht an Server übertragen.
+          </p>
+        </>
+      )}
+
+      {pageKey === 'sitemap' && (
+        <>
+          <h2>{t.pillarsTitle}</h2>
+          <ul>
+            <li><a href={getHomeUrl(locale)}>{t.navHome}</a></li>
+            {categoryIds.map((catId) => (
+              <li>
+                <a href={getCategoryUrl(locale, catId)}><strong>{CATEGORIES[catId].names[locale]}</strong></a>
+                <ul>
+                  {ALL_ARTICLES.filter((a) => a.category === catId).map((art) => (
+                    <li><a href={getArticleUrl(locale, art)}>{art.locales[locale].title}</a></li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+            <li><a href={getStaticPageUrl(locale, 'tools')}>{t.navTools}</a></li>
+            <li><a href={getStaticPageUrl(locale, 'about')}>{t.navAbout}</a></li>
+            <li><a href={getStaticPageUrl(locale, 'impressum')}>{t.impressumLabel}</a></li>
+            <li><a href={getStaticPageUrl(locale, 'privacy')}>{t.privacyLabel}</a></li>
+          </ul>
+        </>
+      )}
+    </div>
+  </section>
+</BaseLayout>

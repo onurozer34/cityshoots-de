@@ -1,0 +1,330 @@
+---
+import '../styles/m3.css';
+import {
+  CATEGORIES,
+  LOCALES,
+  UI_STRINGS,
+  isRtlLocale,
+  type CategoryId,
+  type Locale,
+} from '../i18n/ui';
+import { getCategoryUrl, getHomeUrl, getStaticPageUrl } from '../data/index';
+import Icon from '../components/Icon.astro';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  canonicalPath: string;
+  alternates: Record<Locale, string>;
+  ogType?: 'website' | 'article';
+  ogImage?: string;
+  publishedTime?: string;
+  modifiedTime?: string;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+  noindex?: boolean;
+}
+
+const {
+  locale,
+  title,
+  description,
+  canonicalPath,
+  alternates,
+  ogType = 'website',
+  ogImage = '/images/hero-urban-berlin.webp',
+  publishedTime,
+  modifiedTime,
+  jsonLd,
+  noindex = false,
+} = Astro.props;
+
+const t = UI_STRINGS[locale];
+const siteOrigin = 'https://cityshoots.de';
+const homeUrl = getHomeUrl(locale);
+const canonicalUrl = `${siteOrigin}${canonicalPath}`;
+const socialImage = ogImage.startsWith('http') ? ogImage : `${siteOrigin}${ogImage}`;
+const rtl = isRtlLocale(locale);
+
+const langLabels: Record<Locale, string> = {
+  de: 'DE · Deutsch',
+  en: 'EN · English',
+  tr: 'TR · Türkçe',
+  ru: 'RU · Русский',
+  uk: 'UK · Українська',
+  ar: 'AR · العربية',
+};
+
+const ogLocaleMap: Record<Locale, string> = {
+  de: 'de_DE',
+  en: 'en_US',
+  tr: 'tr_TR',
+  ru: 'ru_RU',
+  uk: 'uk_UA',
+  ar: 'ar_AR',
+};
+
+const categoryIds: CategoryId[] = ['licht-routen', 'street-portraits', 'urban-tools-recht'];
+
+const baseSchemas: Array<Record<string, unknown>> = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: t.siteName,
+    url: `${siteOrigin}${homeUrl}`,
+    description: t.footerEditorialDesc,
+    inLanguage: locale,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'CityShoots.de Redaktion',
+    url: siteOrigin,
+    logo: {
+      '@type': 'ImageObject',
+      url: `${siteOrigin}/favicon.svg`,
+    },
+  },
+];
+
+const extraSchemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const allSchemas = [...baseSchemas, ...extraSchemas];
+---
+
+<!doctype html>
+<html lang={locale} dir={rtl ? 'rtl' : 'ltr'}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
+    <link rel="canonical" href={canonicalUrl} />
+
+    {LOCALES.map((loc) => (
+      <link rel="alternate" hreflang={loc} href={`${siteOrigin}${alternates[loc]}`} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={`${siteOrigin}${alternates.de}`} />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#2B3A55" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={t.siteName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:locale" content={ogLocaleMap[locale]} />
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImage} />
+
+    <script is:inline>
+      (function () {
+        try {
+          if (localStorage.getItem('cs_theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    {allSchemas.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href={homeUrl} class="brand-link" aria-label={t.siteName}>
+          <span class="brand-mark">
+            <Icon name="camera" size={20} />
+          </span>
+          <span>{t.siteName}</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Main Navigation">
+          <a
+            href={homeUrl}
+            class="nav-link"
+            aria-current={canonicalPath === homeUrl ? 'page' : undefined}
+          >
+            {t.navHome}
+          </a>
+          {categoryIds.map((catId) => {
+            const url = getCategoryUrl(locale, catId);
+            return (
+              <a
+                href={url}
+                class="nav-link"
+                aria-current={canonicalPath === url ? 'page' : undefined}
+              >
+                {CATEGORIES[catId].names[locale]}
+              </a>
+            );
+          })}
+          <a
+            href={getStaticPageUrl(locale, 'tools')}
+            class="nav-link"
+            aria-current={canonicalPath === getStaticPageUrl(locale, 'tools') ? 'page' : undefined}
+          >
+            {t.navTools}
+          </a>
+          <a
+            href={getStaticPageUrl(locale, 'about')}
+            class="nav-link"
+            aria-current={canonicalPath === getStaticPageUrl(locale, 'about') ? 'page' : undefined}
+          >
+            {t.navAbout}
+          </a>
+        </nav>
+
+        <div class="header-actions">
+          <label for="lang-switcher" class="sr-only">{t.langLabel}</label>
+          <select id="lang-switcher" class="ctrl-select" aria-label={t.langLabel}>
+            {LOCALES.map((loc) => (
+              <option value={alternates[loc]} selected={loc === locale}>
+                {langLabels[loc]}
+              </option>
+            ))}
+          </select>
+
+          <button
+            id="theme-toggle"
+            type="button"
+            class="ctrl-icon-btn"
+            aria-label={t.themeToggle}
+            title={t.themeToggle}
+          >
+            <span id="theme-icon-sun" style="display:none;">
+              <Icon name="sun" size={18} />
+            </span>
+            <span id="theme-icon-moon">
+              <Icon name="moon" size={18} />
+            </span>
+          </button>
+
+          <button
+            id="mobile-menu-toggle"
+            type="button"
+            class="ctrl-icon-btn mobile-menu-btn"
+            aria-label={t.navMenu}
+            aria-expanded="false"
+            aria-controls="mobile-drawer"
+          >
+            <Icon name="menu" size={19} />
+          </button>
+        </div>
+      </div>
+
+      <div id="mobile-drawer" class="mobile-drawer">
+        <nav class="mobile-drawer-list" aria-label="Mobile Navigation">
+          <a href={homeUrl} class="mobile-drawer-link">
+            <span>{t.navHome}</span>
+            <Icon name="arrow-right" size={16} />
+          </a>
+          {categoryIds.map((catId) => (
+            <a href={getCategoryUrl(locale, catId)} class="mobile-drawer-link">
+              <span>{CATEGORIES[catId].names[locale]}</span>
+              <Icon name="arrow-right" size={16} />
+            </a>
+          ))}
+          <a href={getStaticPageUrl(locale, 'tools')} class="mobile-drawer-link">
+            <span>{t.navTools}</span>
+            <Icon name="arrow-right" size={16} />
+          </a>
+          <a href={getStaticPageUrl(locale, 'about')} class="mobile-drawer-link">
+            <span>{t.navAbout}</span>
+            <Icon name="arrow-right" size={16} />
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.75rem;">
+              <span class="brand-mark" style="width:32px;height:32px;border-radius:10px;">
+                <Icon name="camera" size={16} />
+              </span>
+              <strong style="font-family:var(--font-display);font-size:1.05rem;">{t.siteName}</strong>
+            </div>
+            <p style="font-size:0.92rem;max-width:44ch;">{t.footerEditorialDesc}</p>
+          </div>
+
+          <div>
+            <h3 style="font-size:0.98rem;margin-bottom:0.85rem;">{t.footerNavTitle}</h3>
+            <ul class="footer-list">
+              {categoryIds.map((catId) => (
+                <li><a href={getCategoryUrl(locale, catId)}>{CATEGORIES[catId].names[locale]}</a></li>
+              ))}
+              <li><a href={getStaticPageUrl(locale, 'tools')}>{t.navTools}</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 style="font-size:0.98rem;margin-bottom:0.85rem;">{t.footerLegalTitle}</h3>
+            <ul class="footer-list">
+              <li><a href={getStaticPageUrl(locale, 'about')}>{t.navAbout}</a></li>
+              <li><a href={getStaticPageUrl(locale, 'sitemap')}>{t.sitemapLabel}</a></li>
+              <li><a href={getStaticPageUrl(locale, 'impressum')}>{t.impressumLabel}</a></li>
+              <li><a href={getStaticPageUrl(locale, 'privacy')}>{t.privacyLabel}</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>&copy; 2026 {t.siteName} · {t.tagline}</span>
+          <span>{t.footerRights}</span>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        var select = document.getElementById('lang-switcher');
+        if (select) {
+          select.addEventListener('change', function () {
+            if (select.value) window.location.href = select.value;
+          });
+        }
+        var toggle = document.getElementById('theme-toggle');
+        var sun = document.getElementById('theme-icon-sun');
+        var moon = document.getElementById('theme-icon-moon');
+        function syncThemeIcon() {
+          var dark = document.documentElement.classList.contains('dark');
+          if (sun) sun.style.display = dark ? 'inline-flex' : 'none';
+          if (moon) moon.style.display = dark ? 'none' : 'inline-flex';
+        }
+        syncThemeIcon();
+        if (toggle) {
+          toggle.addEventListener('click', function () {
+            var dark = document.documentElement.classList.toggle('dark');
+            try { localStorage.setItem('cs_theme', dark ? 'dark' : 'light'); } catch (e) {}
+            syncThemeIcon();
+          });
+        }
+        var menuBtn = document.getElementById('mobile-menu-toggle');
+        var drawer = document.getElementById('mobile-drawer');
+        if (menuBtn && drawer) {
+          menuBtn.addEventListener('click', function () {
+            var open = drawer.classList.toggle('open');
+            menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

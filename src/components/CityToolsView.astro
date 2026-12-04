@@ -1,0 +1,365 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from './Icon.astro';
+import { UI_STRINGS, type Locale } from '../i18n/ui';
+import { buildAlternatesForStatic, getStaticPageUrl } from '../data/index';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = UI_STRINGS[locale];
+const canonicalPath = getStaticPageUrl(locale, 'tools');
+const alternates = buildAlternatesForStatic('tools');
+
+const copy: Record<Locale, {
+  title: string;
+  desc: string;
+  h1: string;
+  sub: string;
+  solarTitle: string;
+  cityLabel: string;
+  dateLabel: string;
+  calcBtn: string;
+  goldenMorning: string;
+  goldenEvening: string;
+  blueEvening: string;
+  legalTitle: string;
+  legalScenarioLabel: string;
+  wardrobeTitle: string;
+  backdropLabel: string;
+}> = {
+  de: {
+    title: 'City-Tools: Lichtrechner & Fotorecht — CityShoots.de',
+    desc: 'Interaktive Stadt-Tools: Goldene & Blaue Stunde für deutsche Städte berechnen, Panoramafreiheit prüfen und urbane Outfit-Farben abstimmen.',
+    h1: 'Interaktive City-Tools für Stadtfotografie',
+    sub: 'Berechnen Sie Sonnenstand, prüfen Sie deutsches Fotorecht nach § 59 UrhG / § 22 KUG und stimmen Sie Porträt-Farben auf urbane Fassaden ab.',
+    solarTitle: '1. Urbaner Licht- & Sonnenstand-Rechner',
+    cityLabel: 'Stadt auswählen',
+    dateLabel: 'Datum',
+    calcBtn: 'Lichtfenster berechnen',
+    goldenMorning: 'Goldene Stunde (Morgen)',
+    goldenEvening: 'Goldene Stunde (Abend)',
+    blueEvening: 'Blaue Stunde (Abend)',
+    legalTitle: '2. Panoramafreiheit & Fotorecht-Check (§ 59 UrhG / § 22 KUG)',
+    legalScenarioLabel: 'Aufnahmesituation wählen',
+    wardrobeTitle: '3. Stadt-Hintergrund & Outfit-Farbkompass',
+    backdropLabel: 'Urbane Kulisse wählen',
+  },
+  en: {
+    title: 'City Tools: Solar & Photo Law — CityShoots.de',
+    desc: 'Interactive urban photography tools: compute Golden & Blue Hour across German cities, check Panoramafreiheit rules, and match portrait colors.',
+    h1: 'Interactive City Photography Tools',
+    sub: 'Calculate city light windows, check German photography law (§ 59 UrhG / § 22 KUG), and pair wardrobe tones with urban textures.',
+    solarTitle: '1. Urban Light & Solar Calculator',
+    cityLabel: 'Select city',
+    dateLabel: 'Date',
+    calcBtn: 'Compute Light Windows',
+    goldenMorning: 'Morning Golden Hour',
+    goldenEvening: 'Evening Golden Hour',
+    blueEvening: 'Evening Blue Hour',
+    legalTitle: '2. German Photo Law Checker (§ 59 UrhG / § 22 KUG)',
+    legalScenarioLabel: 'Select shooting scenario',
+    wardrobeTitle: '3. Urban Backdrop & Wardrobe Color Matcher',
+    backdropLabel: 'Select architectural backdrop',
+  },
+  tr: {
+    title: 'Şehir Araçları: Işık & Hukuk — CityShoots.de',
+    desc: 'Alman şehirleri için Altın ve Mavi Saat hesaplayıcı, Panoramafreiheit (§ 59 UrhG) yasal kontrol listesi ve şehir çekimi kıyafet renk rehberi.',
+    h1: 'Kentsel Çekim İçin İnteraktif Şehir Araçları',
+    sub: 'Şehir bazlı ışık pencerelerini hesaplayın, Alman fotoğraf hukukunu kontrol edin ve arka plan dokularına uygun kıyafet renklerini eşleştirin.',
+    solarTitle: '1. Şehir Altın & Mavi Saat Hesaplayıcı',
+    cityLabel: 'Şehir seçin',
+    dateLabel: 'Tarih',
+    calcBtn: 'Işık Saatlerini Hesapla',
+    goldenMorning: 'Sabah Altın Saat',
+    goldenEvening: 'Akşam Altın Saat',
+    blueEvening: 'Akşam Mavi Saat',
+    legalTitle: '2. Almanya Fotoğraf Hukuku Kontrolü (§ 59 UrhG / § 22 KUG)',
+    legalScenarioLabel: 'Çekim senaryosunu seçin',
+    wardrobeTitle: '3. Şehir Dokusu & Kıyafet Renk Eşleştirici',
+    backdropLabel: 'Mimari arka planı seçin',
+  },
+  ru: {
+    title: 'Городские инструменты света и права — CityShoots.de',
+    desc: 'Калькулятор золотого и синего часа для городов Германии, проверка правил Panoramafreiheit (§ 59 UrhG) и подбор цветов одежды под архитектуру.',
+    h1: 'Интерактивные инструменты для городской съемки',
+    sub: 'Рассчитывайте световые окна, проверяйте нормы немецкого фотоправа (§ 59 UrhG / § 22 KUG) и подбирайте палитру одежды под городскую среду.',
+    solarTitle: '1. Городской калькулятор света',
+    cityLabel: 'Выберите город',
+    dateLabel: 'Дата',
+    calcBtn: 'Рассчитать свет',
+    goldenMorning: 'Утренний золотой час',
+    goldenEvening: 'Вечерний золотой час',
+    blueEvening: 'Вечерний синий час',
+    legalTitle: '2. Проверка фотоправа Германии (§ 59 UrhG / § 22 KUG)',
+    legalScenarioLabel: 'Выберите сценарий съемки',
+    wardrobeTitle: '3. Подбор палитры одежды под городской фон',
+    backdropLabel: 'Выберите тип архитектуры',
+  },
+  uk: {
+    title: 'Міські інструменти світла і права — CityShoots.de',
+    desc: 'Калькулятор золотої та синьої години для міст Німеччини, перевірка Panoramafreiheit (§ 59 UrhG) і підбір кольорів одягу під архітектуру.',
+    h1: 'Інтерактивні інструменти для міської зйомки',
+    sub: 'Обчислюйте світлові вікна, перевіряйте норми німецького фотоправа (§ 59 UrhG / § 22 KUG) і підбирайте палітру одягу під міське тло.',
+    solarTitle: '1. Міський калькулятор світла',
+    cityLabel: 'Оберіть місто',
+    dateLabel: 'Дата',
+    calcBtn: 'Розрахувати світло',
+    goldenMorning: 'Ранкова золота година',
+    goldenEvening: 'Вечірня золота година',
+    blueEvening: 'Вечірня синя година',
+    legalTitle: '2. Перевірка фотоправа Німеччини (§ 59 UrhG / § 22 KUG)',
+    legalScenarioLabel: 'Оберіть сценарій зйомки',
+    wardrobeTitle: '3. Підбір кольорів одягу до міського фону',
+    backdropLabel: 'Оберіть архітектурний фон',
+  },
+  ar: {
+    title: 'أدوات المدينة للضوء والقانون — CityShoots.de',
+    desc: 'أدوات تفاعلية للتصوير الحضري: حساب الساعة الذهبية والزرقاء في مدن ألمانيا، فحص قانون البانوراما وتنسيق ألوان الملابس مع العمارة.',
+    h1: 'أدوات تفاعلية لتخطيط التصوير الحضري',
+    sub: 'احسب نوافذ الإضاءة بدقة، تحقق من قوانين التصوير الألمانية ونسق ألوان الملابس مع خلفيات المدن.',
+    solarTitle: '1. حاسبة الإضاءة والشمس للمدن',
+    cityLabel: 'اختر المدينة',
+    dateLabel: 'التاريخ',
+    calcBtn: 'احسب أوقات الإضاءة',
+    goldenMorning: 'الساعة الذهبية الصباحية',
+    goldenEvening: 'الساعة الذهبية المسائية',
+    blueEvening: 'الساعة الزرقاء المسائية',
+    legalTitle: '2. فحص قانون التصوير الألماني (§ 59 UrhG / § 22 KUG)',
+    legalScenarioLabel: 'اختر سيناريو التصوير',
+    wardrobeTitle: '3. منسق ألوان الملابس والعمارة',
+    backdropLabel: 'اختر الخلفية المعمارية',
+  },
+};
+
+const c = copy[locale];
+---
+
+<BaseLayout
+  locale={locale}
+  title={c.title}
+  description={c.desc}
+  canonicalPath={canonicalPath}
+  alternates={alternates}
+>
+  <section class="hero-surface">
+    <div class="container">
+      <span class="m3-chip m3-chip-primary" style="margin-bottom:0.85rem;">
+        <Icon name="sparkles" size={14} />
+        <span>{t.navTools}</span>
+      </span>
+      <h1>{c.h1}</h1>
+      <p style="max-width:65ch;font-size:1.05rem;margin-bottom:0;">{c.sub}</p>
+    </div>
+  </section>
+
+  <section class="m3-section">
+    <div class="container" style="display:flex;flex-direction:column;gap:2rem;">
+      <!-- Tool 1: Solar Calculator -->
+      <div class="m3-card" style="padding:1.5rem;">
+        <div style="display:flex;align-items:center;gap:0.65rem;margin-bottom:1rem;">
+          <span class="brand-mark" style="background:var(--md-secondary-container);color:var(--md-on-secondary-container);">
+            <Icon name="sun" size={20} />
+          </span>
+          <h2 style="margin:0;font-size:1.3rem;">{c.solarTitle}</h2>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:end;margin-bottom:1.25rem;">
+          <div style="min-width:210px;flex:1;">
+            <label for="cs-city" style="display:block;font-size:0.85rem;font-weight:700;margin-bottom:0.35rem;">{c.cityLabel}</label>
+            <select id="cs-city" class="ctrl-select" style="width:100%;height:42px;">
+              <option value="52.5200,13.4050">Berlin (52.52° N, 13.40° E)</option>
+              <option value="53.5511,9.9937">Hamburg (53.55° N, 9.99° E)</option>
+              <option value="50.1109,8.6821">Frankfurt am Main (50.11° N, 8.68° E)</option>
+              <option value="48.1351,11.5820">München (48.14° N, 11.58° E)</option>
+              <option value="50.9375,6.9603">Köln (50.94° N, 6.96° E)</option>
+              <option value="51.2277,6.7735">Düsseldorf (51.23° N, 6.77° E)</option>
+              <option value="48.7758,9.1829">Stuttgart (48.78° N, 9.18° E)</option>
+              <option value="51.3397,12.3731">Leipzig (51.34° N, 12.37° E)</option>
+            </select>
+          </div>
+          <div style="min-width:170px;">
+            <label for="cs-date" style="display:block;font-size:0.85rem;font-weight:700;margin-bottom:0.35rem;">{c.dateLabel}</label>
+            <input id="cs-date" type="date" class="ctrl-select" style="height:42px;padding:0 0.75rem;" />
+          </div>
+          <button id="cs-calc-btn" type="button" class="m3-btn m3-btn-primary" style="height:42px;">
+            {c.calcBtn}
+          </button>
+        </div>
+
+        <div class="m3-grid-3">
+          <div style="padding:1rem;border-radius:var(--md-shape-md);background:var(--md-surface);border:1px solid var(--md-outline-variant);">
+            <div style="font-size:0.82rem;font-weight:700;color:var(--md-on-surface-variant);margin-bottom:0.3rem;">{c.goldenMorning}</div>
+            <div id="out-gm" style="font-family:var(--font-display);font-size:1.35rem;font-weight:800;color:var(--md-primary);">--:-- – --:--</div>
+          </div>
+          <div style="padding:1rem;border-radius:var(--md-shape-md);background:var(--md-surface);border:1px solid var(--md-outline-variant);">
+            <div style="font-size:0.82rem;font-weight:700;color:var(--md-on-surface-variant);margin-bottom:0.3rem;">{c.goldenEvening}</div>
+            <div id="out-ge" style="font-family:var(--font-display);font-size:1.35rem;font-weight:800;color:var(--md-secondary);">--:-- – --:--</div>
+          </div>
+          <div style="padding:1rem;border-radius:var(--md-shape-md);background:var(--md-surface);border:1px solid var(--md-outline-variant);">
+            <div style="font-size:0.82rem;font-weight:700;color:var(--md-on-surface-variant);margin-bottom:0.3rem;">{c.blueEvening}</div>
+            <div id="out-be" style="font-family:var(--font-display);font-size:1.35rem;font-weight:800;color:var(--md-primary);">--:-- – --:--</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tool 2: Legal Field Checker -->
+      <div class="m3-card" style="padding:1.5rem;">
+        <div style="display:flex;align-items:center;gap:0.65rem;margin-bottom:1rem;">
+          <span class="brand-mark" style="background:var(--md-primary-container);color:var(--md-on-primary-container);">
+            <Icon name="scale" size={20} />
+          </span>
+          <h2 style="margin:0;font-size:1.3rem;">{c.legalTitle}</h2>
+        </div>
+
+        <label for="cs-legal" style="display:block;font-size:0.85rem;font-weight:700;margin-bottom:0.35rem;">{c.legalScenarioLabel}</label>
+        <select id="cs-legal" class="ctrl-select" style="width:100%;max-width:560px;height:42px;margin-bottom:1rem;">
+          <option value="street-facade">Fassade / Brücke von öffentlicher Straße (ohne Drohne/Leiter)</option>
+          <option value="metro-station">U-Bahn / S-Bahn / Einkaufspassage (Privat-/Hausrecht)</option>
+          <option value="portrait-stranger">Street-Portrait mit erkennbarer Einzelperson</option>
+          <option value="crowd-event">Architektur mit kleinen Passanten als Beiwerk (§ 23 KUG)</option>
+        </select>
+
+        <div id="cs-legal-out" class="editorial-callout" style="margin:0;"></div>
+      </div>
+
+      <!-- Tool 3: Urban Wardrobe Matcher -->
+      <div class="m3-card" style="padding:1.5rem;">
+        <div style="display:flex;align-items:center;gap:0.65rem;margin-bottom:1rem;">
+          <span class="brand-mark" style="background:var(--md-secondary-container);color:var(--md-on-secondary-container);">
+            <Icon name="user" size={20} />
+          </span>
+          <h2 style="margin:0;font-size:1.3rem;">{c.wardrobeTitle}</h2>
+        </div>
+
+        <label for="cs-backdrop" style="display:block;font-size:0.85rem;font-weight:700;margin-bottom:0.35rem;">{c.backdropLabel}</label>
+        <select id="cs-backdrop" class="ctrl-select" style="width:100%;max-width:560px;height:42px;margin-bottom:1rem;">
+          <option value="concrete">Sichtbeton &amp; Brutalismus (z.B. Berlin / Ruhrgebiet)</option>
+          <option value="glass">Blaue Glasfassade (z.B. Frankfurt Bankenviertel)</option>
+          <option value="brick">Roter Backstein (z.B. Hamburg Speicherstadt)</option>
+          <option value="sandstone">Heller Sandstein / Altstadt (z.B. München / Dresden)</option>
+        </select>
+
+        <div id="cs-wardrobe-out" style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;"></div>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var dateInput = document.getElementById('cs-date');
+      if (dateInput && !dateInput.value) {
+        dateInput.value = new Date().toISOString().slice(0, 10);
+      }
+
+      function formatTime(hoursDecimal) {
+        var h = ((Math.floor(hoursDecimal) % 24) + 24) % 24;
+        var m = Math.round((hoursDecimal - Math.floor(hoursDecimal)) * 60);
+        if (m === 60) { h = (h + 1) % 24; m = 0; }
+        return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+      }
+
+      function computeSolar(lat, lon, dateStr) {
+        var d = new Date(dateStr + 'T12:00:00Z');
+        var start = new Date(Date.UTC(d.getUTCFullYear(), 0, 0));
+        var doy = Math.floor((d - start) / 86400000);
+        var rad = Math.PI / 180;
+        var decl = 23.44 * Math.sin(rad * (360 / 365) * (doy - 81));
+        // Berlin/Germany CET/CEST approximation
+        var m = d.getUTCMonth() + 1;
+        var tz = (m >= 4 && m <= 10) ? 2 : 1;
+        var solarNoon = 12 + tz - lon / 15;
+
+        function hourAngle(altDeg) {
+          var cosH = (Math.sin(altDeg * rad) - Math.sin(lat * rad) * Math.sin(decl * rad)) /
+                     (Math.cos(lat * rad) * Math.cos(decl * rad));
+          cosH = Math.max(-1, Math.min(1, cosH));
+          return (Math.acos(cosH) / rad) / 15;
+        }
+
+        var sunrise = solarNoon - hourAngle(-0.833);
+        var sunset = solarNoon + hourAngle(-0.833);
+        var gmEnd = solarNoon - hourAngle(6);
+        var geStart = solarNoon + hourAngle(6);
+        var beEnd = solarNoon + hourAngle(-6);
+
+        return {
+          gm: formatTime(sunrise) + ' – ' + formatTime(gmEnd),
+          ge: formatTime(geStart) + ' – ' + formatTime(sunset),
+          be: formatTime(sunset) + ' – ' + formatTime(beEnd)
+        };
+      }
+
+      function updateSolar() {
+        var citySel = document.getElementById('cs-city');
+        var dt = document.getElementById('cs-date');
+        if (!citySel || !dt) return;
+        var parts = citySel.value.split(',').map(Number);
+        var res = computeSolar(parts[0], parts[1], dt.value || '2026-06-21');
+        document.getElementById('out-gm').textContent = res.gm;
+        document.getElementById('out-ge').textContent = res.ge;
+        document.getElementById('out-be').textContent = res.be;
+      }
+
+      var calcBtn = document.getElementById('cs-calc-btn');
+      if (calcBtn) calcBtn.addEventListener('click', updateSolar);
+      var cityEl = document.getElementById('cs-city');
+      if (cityEl) cityEl.addEventListener('change', updateSolar);
+      updateSolar();
+
+      var legalMap = {
+        'street-facade': '<strong>Zulässig (§ 59 UrhG Panoramafreiheit):</strong> Bleibende Bauwerke und Fassaden dürfen von öffentlich zugänglichen Straßen ohne Hilfsmittel (keine Leiter, keine Drohne) fotografiert und veröffentlicht werden.',
+        'metro-station': '<strong>Genehmigungspflichtig (Hausrecht):</strong> Bahnhöfe, U-Bahn-Stationen (BVG, HVV, MVG) und Einkaufszentren unterliegen dem privaten Hausrecht. Kommerzielle oder Stativ-Shootings erfordern vorab eine Dreh-/Fotogenehmigung.',
+        'portrait-stranger': '<strong>Einwilligung nötig (§ 22 KUG):</strong> Sobald eine Person eindeutig erkennbar im Mittelpunkt steht, ist für jede Veröffentlichung eine vorherige Zustimmung (Model Release / Einwilligung) erforderlich.',
+        'crowd-event': '<strong>Zulässig als Beiwerk (§ 23 Abs. 1 Nr. 2 KUG):</strong> Wenn Passanten nur zufälliges, untergeordnetes Beiwerk vor einem Bauwerk oder Platz bleiben und austauschbar sind, greift die gesetzliche Ausnahme.'
+      };
+
+      var legalSel = document.getElementById('cs-legal');
+      var legalOut = document.getElementById('cs-legal-out');
+      function updateLegal() {
+        if (legalSel && legalOut) legalOut.innerHTML = legalMap[legalSel.value] || '';
+      }
+      if (legalSel) legalSel.addEventListener('change', updateLegal);
+      updateLegal();
+
+      var wardrobeMap = {
+        concrete: [
+          { name: 'Terrakotta / Rost', hex: '#C26D3D' },
+          { name: 'Warmes Creme', hex: '#F3EDE2' },
+          { name: 'Tiefes Kobalt', hex: '#2B3A55' }
+        ],
+        glass: [
+          { name: 'Camel / Sand', hex: '#C8A27A' },
+          { name: 'Anthrazit', hex: '#252932' },
+          { name: 'Reinweiß', hex: '#F9FAFB' }
+        ],
+        brick: [
+          { name: 'Grafit-Indigo', hex: '#2B3A55' },
+          { name: 'Salbeigrün', hex: '#6B8579' },
+          { name: 'Elfenbein', hex: '#F5F2EB' }
+        ],
+        sandstone: [
+          { name: 'Tiefes Oliv', hex: '#435449' },
+          { name: 'Nachtblau', hex: '#1E2A40' },
+          { name: 'Bordeaux / Weinrot', hex: '#7A2E3A' }
+        ]
+      };
+
+      var backdropSel = document.getElementById('cs-backdrop');
+      var wardrobeOut = document.getElementById('cs-wardrobe-out');
+      function updateWardrobe() {
+        if (!backdropSel || !wardrobeOut) return;
+        var items = wardrobeMap[backdropSel.value] || [];
+        wardrobeOut.innerHTML = items.map(function (it) {
+          return '<div style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.45rem 0.85rem;border-radius:9999px;border:1px solid var(--md-outline-variant);background:var(--md-surface);">' +
+            '<span style="width:18px;height:18px;border-radius:9999px;background:' + it.hex + ';border:1px solid rgba(0,0,0,0.18);"></span>' +
+            '<span style="font-size:0.88rem;font-weight:700;">' + it.name + ' (' + it.hex + ')</span></div>';
+        }).join('');
+      }
+      if (backdropSel) backdropSel.addEventListener('change', updateWardrobe);
+      updateWardrobe();
+    })();
+  </script>
+</BaseLayout>

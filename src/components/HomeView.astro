@@ -245,7 +245,7 @@ const faqSchema = {
           const cat = CATEGORIES[topic.category];
           return (
             <article class="m3-card" style="display:flex;flex-direction:column;">
-              <a href={getArticleUrl(locale, topic)} style="display:block;aspect-ratio:16/10;overflow:hidden;background:var(--md-surface-container);">
+              <a href={getArticleUrl(locale, topic)} aria-label={art.title} style="display:block;aspect-ratio:16/10;overflow:hidden;background:var(--md-surface-container);">
                 <img
                   src={topic.image}
                   srcset={`${topic.image.replace('.webp', '-640.webp')} 640w, ${topic.image} 1200w`}
